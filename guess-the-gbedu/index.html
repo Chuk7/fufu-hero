@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guess the Gbedu · Name that tune</title>
+<meta name="claude:search" content="A live name-that-tune party game demo for phones: a 30-second clip of a Naija hit, or a classic tune remixed as Afrobeats or Amapiano, plays and everyone races to tap the right song title out of four. Faster right answers score more, with streak bonuses, a live leaderboard, a spinning record and equaliser on the host screen, and a podium at the end. 30 players, Nigerian flavour, music quiz, fastest finger first, with fair-play checks that catch song-recognition apps and bots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd3e6,#170d2b);--ink:light-dark(#2a1030,#fdeff7);--panel:light-dark(#fff7fb,#2a1a45);--line:light-dark(#2a103018,#ffffff18);--pink:#ff3d8b;--hot:#e0186c;--cob:#1d3aa8;--cobd:#0f2170;--sun:#ffc53d;--mint:#2bd99a;--red:#e8571a;--no:#c8321f;--o1:#ff3d8b;--o2:#2f7cf6;--o3:#f0a500;--o4:#11a36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) radial-gradient(circle at 12px 12px,light-dark(#ffffff70,#ffffff0c) 3px,#0000 4px) 0 0/28px 28px;color:var(--ink);font:16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+[hidden]{display:none!important}
+header{max-width:1240px;margin:0 auto;padding:14px 16px 6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:700}
+h1 span{color:var(--hot)}
+h1 small{display:block;font-size:14px;font-weight:600;opacity:.75}
+.hb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg{min-height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font-weight:700;padding:0 14px;box-shadow:0 3px 0 #0002}
+.tg[aria-pressed=false]{opacity:.6}
+.tg.on{background:var(--hot);color:#fff;box-shadow:0 3px 0 #8f0f45}
+.demo{font-size:13px;opacity:.8;width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+.tabs{display:none;gap:6px;max-width:1240px;margin:8px auto 0;padding:0 16px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #0002}
+.tabs button[aria-selected=true]{background:var(--hot);color:#fff;box-shadow:0 3px 0 #8f0f45}
+main{max-width:1240px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.lbl{font-size:13px;font-weight:600;opacity:.75;margin:0 0 6px 6px}
+/* host */
+#host{background:var(--cob);color:#fff;border-radius:26px;padding:22px;min-height:660px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 var(--cobd);position:relative;overflow:hidden}
+#host h2{margin:0;font-size:clamp(24px,3.6vw,40px);line-height:1.1;text-wrap:balance}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.pill{background:#ffffff1f;border-radius:999px;padding:5px 12px;font-size:14px}
+.pill.hot{background:var(--sun);color:#2a1030}
+.btn{border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;font-size:20px;padding:12px 30px;min-height:52px;box-shadow:0 5px 0 #a3134f}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a3134f}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:#ffffff26;box-shadow:0 5px 0 #0003;font-size:16px;padding:10px 20px;min-height:44px}
+.btn.gold{background:var(--sun);color:#2a1030;box-shadow:0 5px 0 #b8861a}
+.code{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:#ffffff14;border-radius:20px;padding:16px}
+.code b{display:block;font-size:clamp(40px,7vw,64px);letter-spacing:.06em;line-height:1;color:var(--sun)}
+.qr{width:110px;height:110px;background:#fff;border-radius:12px;padding:8px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rules div{background:#ffffff12;border-radius:16px;padding:10px 12px;font-size:14px}
+.rules b{display:block;font-size:22px}
+.fair{background:#ffffff10;border:2px dashed #ffffff30;border-radius:16px;padding:10px 14px;font-size:14px}
+.fair strong{color:var(--sun)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;align-content:start}
+.tile{position:relative;background:#ffffff14;border-radius:12px;padding:6px 3px 5px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;text-align:center;transition:background .3s}
+.grid.lobby .tile{animation:pop .35s ease-out backwards}
+.tile .av{width:30px;height:30px;font-size:12px}
+.tile span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.me{background:var(--sun);color:#2a1030}
+.tile.in{background:#ffffff30}
+.tile.in::after{content:"🎵";position:absolute;top:1px;right:3px;font-size:12px}
+.tile.ok::after{content:"✓";position:absolute;top:1px;right:5px;color:var(--mint);font-weight:700}
+.tile.bad::after{content:"✗";position:absolute;top:1px;right:5px;color:#ffb3a1;font-weight:700}
+.tile .flag{position:absolute;top:1px;left:3px;font-size:12px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+/* record + equaliser */
+.deck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;background:#00000026;border-radius:22px;padding:16px}
+.vinyl{width:clamp(110px,15vw,160px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#161616 0 2px,#262626 2px 4px);display:grid;place-items:center;box-shadow:0 0 0 6px #0003;animation:spin 1.8s linear infinite;animation-play-state:paused}
+.vinyl.go{animation-play-state:running}
+.vinyl i{width:40%;aspect-ratio:1;border-radius:50%;background:var(--pink);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:clamp(20px,3vw,30px);color:#fff;box-shadow:inset 0 0 0 3px #0003}
+@keyframes spin{to{transform:rotate(360deg)}}
+#eq{width:100%;height:84px;display:block}
+.style{font-size:15px;opacity:.9}
+.style b{color:var(--sun)}
+.pack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pack button{border:2px solid #ffffff30;border-radius:16px;background:#ffffff10;color:#fff;text-align:start;padding:10px 14px;display:grid;gap:2px;min-height:64px}
+.pack button[aria-pressed=true]{background:var(--sun);color:#2a1030;border-color:var(--sun)}
+.pack button:disabled{opacity:.55;cursor:default}
+.pack b{font-size:17px}.pack span{font-size:13px;opacity:.85}
+.cov{width:84px;height:84px;border-radius:14px;object-fit:cover;box-shadow:0 4px 0 #0003}
+.ans a{color:var(--sun)}
+.champ .vinyl{width:140px}
+.hints{display:flex;flex-wrap:wrap;gap:8px}
+.hint{background:var(--sun);color:#2a1030;border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px;animation:pop .4s ease-out}
+.hint.off{background:#ffffff14;color:#fffa;font-weight:600}
+.timer{height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--sun);border-radius:99px;width:100%}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts div{border-radius:16px;padding:12px 14px;font-size:clamp(17px,2.2vw,22px);font-weight:700;display:flex;align-items:center;gap:10px;transition:opacity .3s,transform .3s}
+.opts em{font-style:normal;width:30px;height:30px;border-radius:50%;background:#0003;display:grid;place-items:center;flex:none;font-size:15px}
+.opts small{margin-left:auto;font-size:15px;background:#0003;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.opts .dim{opacity:.3;transform:scale(.97)}
+.opts .win{outline:4px solid #fff;transform:scale(1.02)}
+.o0{background:var(--o1)}.o1{background:var(--o2)}.o2{background:var(--o3)}.o3{background:var(--o4)}
+.ans{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:#ffffff14;border-radius:22px;padding:14px 18px}
+.ans .big{font-size:56px;line-height:1}
+.ans h2 span{color:var(--sun)}
+.ans p{margin:4px 0 0;opacity:.85;font-size:15px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px}
+.box{background:#00000026;border-radius:18px;padding:12px 14px}
+.box h3{margin:0 0 8px;font-size:15px;opacity:.85;font-weight:600}
+.ff{display:flex;align-items:center;gap:8px;padding:4px 0;font-weight:600}
+.ff b{margin-left:auto;color:var(--sun)}
+.lb{display:grid;gap:4px}
+.lb div{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto auto;gap:8px;align-items:center;background:#ffffff10;border-radius:10px;padding:4px 8px;font-weight:600;font-size:15px}
+.lb div.me{background:var(--sun);color:#2a1030}
+.lb .av{width:24px;height:24px;font-size:11px}
+.lb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb small{font-size:12px;width:34px;text-align:end}
+.up{color:var(--mint)}.dn{color:#ffb3a1}
+.lb div.me .up{color:#0a7a50}.lb div.me .dn{color:#b0301a}
+.rev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#00000033;border-radius:14px;padding:8px 12px;font-size:14px}
+.rev b{color:var(--sun)}
+.rv{display:inline-flex;align-items:center;gap:6px;background:#ffffff14;border-radius:999px;padding:3px 4px 3px 10px}
+.rv button{border:0;border-radius:999px;background:#ffffff26;color:#fff;font-size:13px;font-weight:700;min-height:30px;padding:0 10px}
+.rv button.red{background:var(--no)}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;text-align:center}
+.pod>div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .av{width:64px;height:64px;font-size:24px;border:3px solid #fff}
+.pod .p1 .av{width:86px;height:86px;font-size:32px;border-color:var(--sun);box-shadow:0 0 0 8px #ffc53d33}
+.pod .nm{font-weight:700;font-size:clamp(16px,2.4vw,22px);overflow-wrap:anywhere;line-height:1.1}
+.pod .st{width:100%;border-radius:14px 14px 0 0;background:#ffffff1c;display:grid;place-items:center;font-size:30px;font-weight:700}
+.pod .p1 .st{height:120px;background:var(--sun);color:#2a1030}.pod .p2 .st{height:86px}.pod .p3 .st{height:62px}
+.crown{font-size:44px;line-height:1;animation:bob 1.4s ease-in-out infinite}
+.champ{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;flex:1;justify-content:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#ffffff14;border-radius:999px;padding:3px 10px;font-size:14px}
+.chips span.ok{background:#2bd99a40}.chips span.no{background:#ff3d8b40}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hc{font-size:clamp(60px,10vw,110px);line-height:1;animation:bob 1.4s ease-in-out infinite}
+.stmt{background:#ffffff14;border-radius:22px;padding:18px 20px;flex:1}
+.qrow{flex-wrap:nowrap;gap:16px}
+/* phone */
+.phone{background:#151515;border-radius:44px;padding:12px;box-shadow:0 8px 0 #0004;position:sticky;top:12px}
+#ph{background:var(--panel);border-radius:34px;height:690px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{height:26px;display:flex;justify-content:center;align-items:center}
+.notch i{width:90px;height:20px;background:#151515;border-radius:99px}
+.scr{flex:1;display:flex;flex-direction:column;gap:12px;padding:14px 16px 20px;text-align:center;-webkit-user-select:none;user-select:none;overflow-y:auto}
+.scr h3{margin:0;font-size:30px;line-height:1.05}
+.scr h3 em{font-style:normal;color:var(--hot)}
+.scr p{margin:0}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;align-items:center}
+input{font:inherit;font-size:18px;width:100%;min-height:52px;border-radius:16px;border:2px solid light-dark(#2a103030,#fff3);background:light-dark(#fff,#170d2b);color:var(--ink);padding:10px 14px;text-align:center;-webkit-user-select:text;user-select:text}
+.cols{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.cols button[aria-pressed=true]{border-color:var(--ink)}
+.ptimer{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.worth{background:var(--cob);color:#fff;border-radius:16px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.worth b{font-size:26px;color:var(--sun);font-variant-numeric:tabular-nums}
+.mini-eq{display:flex;gap:3px;align-items:flex-end;height:24px}
+.mini-eq i{width:5px;background:var(--pink);border-radius:2px;animation:eq .6s ease-in-out infinite alternate}
+.mini-eq i:nth-child(2){animation-delay:-.2s}.mini-eq i:nth-child(3){animation-delay:-.4s}.mini-eq i:nth-child(4){animation-delay:-.1s}.mini-eq i:nth-child(5){animation-delay:-.3s}
+@keyframes eq{from{height:4px}to{height:24px}}
+.phint{font-size:15px;font-weight:600;min-height:22px}
+.pbtn{display:grid;grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;flex:1}
+.pbtn button{border:0;border-radius:20px;color:#fff;font-weight:700;font-size:19px;line-height:1.15;display:flex;align-items:center;gap:10px;padding:8px 14px;text-align:start;box-shadow:0 5px 0 #0003}
+.pbtn button em{font-style:normal;width:32px;height:32px;border-radius:50%;background:#0003;display:grid;place-items:center;flex:none;font-size:16px}
+.pbtn button:active{transform:translateY(3px)}
+.res{border-radius:24px;padding:20px 16px;color:#fff;display:grid;gap:6px}
+.res b{font-size:44px;line-height:1}
+.res.ok{background:var(--o4)}.res.no{background:var(--no)}.res.late{background:#6b5a75}
+.held{background:light-dark(#2a103012,#ffffff14);border:2px dashed light-dark(#2a103040,#fff4);border-radius:16px;padding:10px 12px;font-size:14px;text-align:start}
+.wait{font-size:56px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.small{font-size:13px;opacity:.75}
+.me-score{display:flex;justify-content:space-between;align-items:center;font-weight:600;background:light-dark(#2a103010,#ffffff12);border-radius:14px;padding:8px 12px}
+.me-score>span{display:flex;align-items:center;gap:8px}
+.sbtn{border:0;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;min-height:44px;padding:0 18px}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;align-content:center}
+.chk button{border:0;border-radius:20px;background:light-dark(#2a103012,#ffffff14);font-size:44px;min-height:92px;box-shadow:0 4px 0 #0002}
+.pq{background:light-dark(#2a10300d,#ffffff10);border-radius:20px;padding:14px;font-size:21px;font-weight:600;line-height:1.25;text-wrap:balance}
+.rank{display:flex;justify-content:center;gap:10px}
+.rank div{background:light-dark(#2a10300d,#ffffff10);border-radius:16px;padding:8px 14px}
+.rank b{display:block;font-size:28px;line-height:1.1}
+/* explainer */
+#help{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.hbox{background:var(--panel);color:var(--ink);border-radius:26px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;padding:22px;box-shadow:0 10px 0 #0004}
+.hbox h2{margin:0 0 4px;font-size:clamp(28px,5vw,38px);line-height:1.05}
+.hbox h2 span{color:var(--hot)}
+.hbox>p{margin:0 0 14px;opacity:.85}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:light-dark(#2a10300c,#ffffff0d);border-radius:18px;padding:10px 12px}
+.steps .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:var(--cob)}
+.steps b{display:block;font-size:18px}
+.steps span{font-size:15px;opacity:.9}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mini i{font-style:normal;font-weight:700;color:#fff;border-radius:10px;padding:3px 10px;font-size:14px}
+.hfair{margin:14px 0;background:light-dark(#ff3d8b14,#ff3d8b26);border:2px dashed var(--pink);border-radius:16px;padding:10px 14px;font-size:15px}
+.hbox .btn{width:100%}
+.linkb{border:0;background:none;color:var(--hot);font-weight:700;text-decoration:underline;min-height:44px}
+/* dashboard */
+#dash{max-width:1240px;margin:0 auto;padding:10px 16px 30px}
+#dash>h2{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:4px 0 6px}
+#dash>p{margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.dtile{background:var(--cob);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 var(--cobd)}
+.dtile b{display:block;font-size:36px;line-height:1.05;color:var(--sun)}
+.dtile span{font-size:14px;opacity:.85}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 #0002}
+.card h3{margin:0 0 4px;font-size:20px}
+.card>p{margin:0 0 12px;font-size:14px;opacity:.8}
+.wide{grid-column:1/-1}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;align-items:end;height:170px;border-bottom:1px solid var(--line)}
+.hist div{background:var(--cob);border-radius:4px 4px 0 0;min-height:2px}
+.hist div.bot{background:var(--pink)}
+.hx{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;font-size:13px;opacity:.75;text-align:center;margin-top:4px}
+.dnote{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.dnote i{width:14px;height:14px;border-radius:4px;background:var(--pink);flex:none}
+.hq{display:grid;grid-template-columns:minmax(0,1fr) 3.6em;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hq b{text-align:end;color:var(--hot)}
+.hq .tr{grid-column:1/-1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.hq .tr i{display:block;height:100%;background:var(--pink)}
+.hq.fast .tr i{background:var(--cob)}.hq.fast b{color:light-dark(var(--cob),#8fa8ff)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;opacity:.75;font-weight:600;border-top:0}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+td.hot{background:light-dark(#ff3d8b26,#ff3d8b40);font-weight:700}
+.vd{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.vd.ok{background:light-dark(#11a36b22,#11a36b55)}.vd.sus{background:light-dark(#ffc53d55,#ffc53d44)}.vd.bot{background:var(--pink);color:#fff}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.li small{opacity:.75}
+.tag{font-size:12px;background:var(--line);border-radius:99px;padding:1px 8px;margin-left:6px}
+.sbtn.alt{background:var(--line);color:var(--ink)}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:14px;opacity:.8}
+@media(max-width:900px){
+ .dgrid{grid-template-columns:minmax(0,1fr)}
+ main{grid-template-columns:minmax(0,1fr)}
+ .tabs{display:flex}
+ main[data-v=host] .pw,main[data-v=phone] .hw{display:none}
+ .phone{max-width:380px;margin:0 auto;position:static}
+ #host{min-height:560px;padding:16px}
+ .lbl{display:none}
+}
+@media(max-width:600px){.pack,.code,.deck,.cols2{grid-template-columns:minmax(0,1fr)}.qr{display:none}.vinyl{width:90px;justify-self:center}.rules{grid-template-columns:minmax(0,1fr)}.opts{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(54px,1fr))}.qrow{flex-wrap:wrap}.stmt{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Guess the <span>Gbedu</span><small>Name that tune · Abuj Connect edition</small></h1>
+ <div class="hb">
+  <button class="tg" id="mus" aria-pressed="true">Music on</button>
+  <button class="tg" id="fx" aria-pressed="true">Sounds on</button>
+  <button class="tg" id="hlp">How to play</button>
+  <button class="tg on" id="dsh">Dashboard</button>
+ </div>
+</header>
+<p class="demo">Demo mode: you play on the phone against 29 pretend players. A song plays, you tap the right title before everybody. Two of the pretend players cheat, so you can see fair play catch them.</p>
+<div class="tabs" role="tablist" id="tabs">
+ <button role="tab" id="tH" aria-selected="false">Host screen</button>
+ <button role="tab" id="tP" aria-selected="true">My phone</button>
+</div>
+<main id="main" data-v="phone">
+ <section class="hw"><p class="lbl">Host screen (admin's laptop or TV, with the speaker on)</p><div id="host"></div></section>
+ <section class="pw"><p class="lbl">Player phone (what everyone else sees)</p><div class="phone"><div id="ph"><div class="notch"><i></i></div><div class="scr" id="scr"></div></div></div></section>
+</main>
+<section id="dash" hidden>
+ <h2>Dashboard</h2>
+ <p id="dsub"></p>
+ <div class="tiles" id="tiles"></div>
+ <div class="dgrid">
+  <div class="card wide"><h3>Bot radar</h3><p>Every player across all games, most suspicious first. Pink cells break a human pattern: average right answer under 2 seconds, timing that barely changes (steadiness under 0.3s), never wrong over 8+ tunes, leaving the screen 2+ times mid-song, or failing a human check.</p><div class="scroll"><table><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Tunes</th><th class="n">Avg speed</th><th class="n">Steadiness</th><th class="n">Right</th><th class="n">Left mid-song</th><th class="n">Human checks</th><th>Verdict</th></tr></thead><tbody id="radar"></tbody></table></div></div>
+  <div class="card wide"><h3>How fast people guess</h3><p>Every answer from every game, by seconds into the tune. Hover a bar for the count.</p><div class="hist" id="hist"></div><div class="hx"><span>0–2s</span><span>2–4</span><span>4–6</span><span>6–8</span><span>8–10</span><span>10–12</span><span>12–14</span><span>14–16</span><span>16–18</span><span>18–20</span></div><div class="dnote"><i></i>Nobody can name a tune from its first note or two. Right answers under 1.2 seconds count towards a 🤖 Under review badge.</div></div>
+  <div class="card"><h3>Tunes that beat everyone</h3><p>Lowest share of right answers.</p><div id="hard"></div></div>
+  <div class="card"><h3>Tunes everyone knows</h3><p>Fastest average right answer.</p><div id="easy"></div></div>
+  <div class="card"><h3>Top scorers</h3><p>Under review players can't take a prize, so they never show here.</p><table><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Best score</th></tr></thead><tbody id="tops"></tbody></table></div>
+  <div class="card"><h3>🤖 Under review</h3><p>Held from the podium until you clear them.</p><div id="revs"></div></div>
+  <div class="card wide"><h3>Recent games</h3><div id="recent"></div></div>
+ </div>
+</section>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="hT" hidden><div class="hbox">
+ <h2 id="hT">How to play <span>Guess the Gbedu</span></h2>
+ <p>A tune plays. Name am before anybody. Fastest finger carry the most points.</p>
+ <ol class="steps">
+  <li><span class="ic">📱</span><div><b>Join from WhatsApp</b><span>Tap the link in the group, type your name and enter the code on the big screen.</span></div></li>
+  <li><span class="ic">🎧</span><div><b>Listen to the tune</b><span>It plays from the host's speaker: a real 30-second clip of a Naija hit, or a classic tune remixed as Afrobeats, Amapiano or Highlife.</span></div></li>
+  <li><span class="ic">👆</span><div><b>Tap the right song</b><span>Four song names show on your phone. You get one tap, so be sure.</span><div class="mini"><i style="background:var(--o1)">A</i><i style="background:var(--o2)">B</i><i style="background:var(--o3)">C</i><i style="background:var(--o4)">D</i></div></div></li>
+  <li><span class="ic">⚡</span><div><b>Faster means more points</b><span>Up to 1,000 points, dropping every second the tune plays. Get tunes right in a row for a streak bonus of up to +300.</span></div></li>
+  <li><span class="ic">💡</span><div><b>Stuck? Wait for clues</b><span>After 8 seconds a clue appears (like who sings it), after 14 the first letter. Clues cost you time, so time is points.</span></div></li>
+  <li><span class="ic">🧍</span><div><b>Human checks</b><span>Between some tunes, tap the picture we ask for, like the drum. Bots can't do it.</span></div></li>
+  <li><span class="ic">🏆</span><div><b>Most points after 10 tunes wins</b><span>Top three go to the podium. Copy your brag for the group chat.</span></div></li>
+ </ol>
+ <div class="hfair"><strong>Play fair.</strong> No Shazam, no bots. Leaving the game mid-song, answering before the tune can be heard, robot taps or failing a human check gets a 🤖 Under review badge. The host can show you a 🟥 red card, and nobody under review can take a prize.</div>
+ <button class="btn" id="hok">Oya, play the music!</button>
+</div></div>
+<footer id="foot">Demo only: the other players are simulated on this page. On the hosted game, real hits play as official 30-second previews from Deezer, with a link to the full song. This preview page can't reach Deezer, so here you get classic tunes old enough to be free to use, remixed live in your browser. The real version runs from one WhatsApp link, everyone on their own phone.</footer>
+
+<script>
+{
+/* ================= data ================= */
+// Classic tunes whose melodies are public domain. Notes: name+octave, ":n" = length in 16th steps (default 4 = one beat). "r" = rest.
+const SONGS=[
+ ['Happy Birthday','🎂','You sing it once a year, with candles','G4:3 G4:1 A4 G4 C5 B4:8 G4:3 G4:1 A4 G4 D5 C5:8 G4:3 G4:1 G5 E5 C5 B4 A4:8 F5:3 F5:1 E5 C5 D5 C5:8'],
+ ['Twinkle Twinkle Little Star','⭐','Up above the world so high','C5 C5 G5 G5 A5 A5 G5:8 F5 F5 E5 E5 D5 D5 C5:8 G5 G5 F5 F5 E5 E5 D5:8'],
+ ['Jingle Bells','🔔','One-horse open sleigh','E5 E5 E5:8 E5 E5 E5:8 E5 G5 C5:6 D5:2 E5:16 F5 F5 F5:6 F5:2 F5 E5 E5 E5:2 E5:2 E5 D5 D5 E5 D5:8 G5:8'],
+ ['Ode to Joy','🎻','Beethoven, Symphony No. 9','E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5:6 D5:2 D5:8 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5:6 C5:2 C5:8'],
+ ['Mary Had a Little Lamb','🐑','Its fleece was white as snow','E5 D5 C5 D5 E5 E5 E5:8 D5 D5 D5:8 E5 G5 G5:8 E5 D5 C5 D5 E5 E5 E5 E5 D5 D5 E5 D5 C5:16'],
+ ['Frère Jacques','🛌','Are you sleeping, Brother John?','C5 D5 E5 C5 C5 D5 E5 C5 E5 F5 G5:8 E5 F5 G5:8 G5:2 A5:2 G5:2 F5:2 E5 C5 G5:2 A5:2 G5:2 F5:2 E5 C5 C5 G4 C5:8 C5 G4 C5:8'],
+ ['London Bridge Is Falling Down','🌉','My fair lady','G5:6 A5:2 G5 F5 E5 F5 G5:8 D5 E5 F5:8 E5 F5 G5:8 G5:6 A5:2 G5 F5 E5 F5 G5:8 D5:8 G5 E5 C5:8'],
+ ['Row, Row, Row Your Boat','🚣','Gently down the stream','C5:6 C5:6 C5:4 D5:2 E5:6 E5:4 D5:2 E5:4 F5:2 G5:12 C6:2 C6:2 C6:2 G5:2 G5:2 G5:2 E5:2 E5:2 E5:2 C5:2 C5:2 C5:2 G5:4 F5:2 E5:4 D5:2 C5:12'],
+ ['Old MacDonald Had a Farm','🐄','E-I-E-I-O','G5 G5 G5 D5 E5 E5 D5:8 B5 B5 A5 A5 G5:12 D5 G5 G5 G5 D5 E5 E5 D5:8 B5 B5 A5 A5 G5:12'],
+ ['Für Elise','🎹','Beethoven wrote it on piano','E5:2 D#5:2 E5:2 D#5:2 E5:2 B4:2 D5:2 C5:2 A4:6 C4:2 E4:2 A4:2 B4:6 E4:2 G#4:2 B4:2 C5:6 E4:2 E5:2 D#5:2 E5:2 D#5:2 E5:2 B4:2 D5:2 C5:2 A4:8'],
+ ['When the Saints Go Marching In','😇','Oh Lord, I want to be in that number','r C5 E5 F5 G5:16 r C5 E5 F5 G5:16 r C5 E5 F5 G5:8 E5:8 C5:8 E5:8 D5:16 r E5 E5 D5 C5:12 C5 E5 G5:8 G5 F5:12'],
+ ['Amazing Grace','🙏','How sweet the sound','D5 G5:8 B5:2 G5:2 B5:8 A5 G5:8 E5 D5:8 D5 G5:8 B5:2 G5:2 B5:8 A5 D6:12'],
+ ['Auld Lang Syne','🥂','Sung at midnight on New Year\'s Eve','C5 F5:6 F5:2 F5 A5 G5:6 F5:2 G5 A5 F5:6 F5:2 A5 C6 D6:12'],
+ ['We Wish You a Merry Christmas','🎄','And a happy new year','D5 G5 G5:2 A5:2 G5:2 F#5:2 E5 E5 E5 A5 A5:2 B5:2 A5:2 G5:2 F#5 D5 D5 B5 B5:2 C6:2 B5:2 A5:2 G5 E5 D5:2 D5:2 E5 A5 F#5 G5:8'],
+ ['In the Hall of the Mountain King','👹','Grieg, trolls creeping in a cave','A4:2 B4:2 C5:2 D5:2 E5:2 C5:2 E5:4 D#5:2 B4:2 D#5:4 D5:2 A#4:2 D5:4 A4:2 B4:2 C5:2 D5:2 E5:2 C5:2 E5:2 A5:2 G5:2 E5:2 C5:2 E5:2 G5:8'],
+ ['Here Comes the Bride','👰','You hear it at every white wedding','C5 F5:3 F5:1 F5:8 C5 G5:3 E5:1 F5:8 C5 F5:3 A#5:1 A#5 A5:3 G5:1 F5:3 E5:1 F5:3 G5:1 F5:8'],
+ ['Silent Night','🌙','All is calm, all is bright','G5:6 A5:2 G5 E5:12 G5:6 A5:2 G5 E5:12 D6:8 D6 B5:12 C6:8 C6 G5:12'],
+ ['Oh My Darling, Clementine','⛏️','Lost and gone forever','C5:3 C5:1 C5 G4 E5:3 E5:1 E5 C5 C5:3 E5:1 G5:6 G5:2 F5:3 E5:1 D5:12']
+];
+// Real hits: 30-second previews fetched from Deezer's public API when the game runs on its hosted site. [title, artist, Deezer track id]
+const REAL=[['Last Last','Burna Boy',1747343357],['Essence','Wizkid',1102672222],['Calm Down','Rema',1645416342],['Unavailable','Davido',2182407327],['Lonely at the Top','Asake',2324457305],['Love Nwantiti','CKay',752155092],['Free Mind','Tems',1083700452],['Rush','Ayra Starr',1881003417],['Peru','Fireboy DML',1592733101],['Buga','Kizz Daniel',1733702987],['Fall','Davido',368671201],['Ojuelegba','Wizkid',1755868257],['Ye','Burna Boy',482470862],['Wo!!','Olamide',482439352],['If','Davido',142337581],['Koroba','Tiwa Savage',1040540382],['Personally','P-Square',1700499247],['African Queen','2Baba',1858023517],['Oliver Twist',"D'banj",496323572],['Skin Tight','Mr Eazi',914164242],['Pana','Tekno',2777429791],['Johnny','Yemi Alade',2372214645],['Mad Over You','Runtown',534418592],['Iskaba','Wande Coal',1140027742],['On the Low','Burna Boy',585314632],['Dumebi','Rema',752760792],['Soso','Omah Lay',2816255152],['Asiwaju','Ruger',2413865125],['Sip (Alcohol)','Joeboy',1475329352],['Finesse','Pheelz',1672246857],['Terminator','Asake',1841734987],['Soweto','Victony',3279548921],['Aye','Davido',3241768721],['Ada Ada','Flavour',3509228981],['Joro','Wizkid',705337482],['Duduke','Simi',1757169357],["Girlie 'O'",'Patoranking',1444313932],['City Boys','Burna Boy',2421104195],['Declan Rice','Odumodublvck',2171939507],['Amapiano','Asake',2292141245],['Kpe Paso','Wande Coal',2124764947]];
+const STYLES=[{n:'Afrobeats',bpm:104,c:'#ff3d8b'},{n:'Amapiano',bpm:112,c:'#11a36b'},{n:'Highlife',bpm:122,c:'#f0a500'},{n:'Afro-house',bpm:120,c:'#2f7cf6'},{n:'Fuji',bpm:116,c:'#e8571a'}];
+const BOTS=['Emeka','Tolu','Chi-Chi','Big Seyi','Aisha','Uche FC','Kemi','Ngozi','Ifeanyi','Bisi','Musa','Funmi','Obinna','Zainab','Tunde','Amaka','Segun','Halima','Nnamdi','Yemi','Kelechi','Bola','Ada','Femi','Hauwa','Chidi','DJ Lola'];
+const CHEATS=[['SharpSharp99','fast'],['Oga Shazam','away']];
+const COLS=['#ff3d8b','#2f7cf6','#f0a500','#11a36b','#e8571a','#8a4fff','#00a3a3','#b5651d'];
+const ROUNDS=10, LIM=20, HINT1=8, HINT2=14, AUTO=9, CHECKS=[3,7];
+const OK=['Correct! You sabi music!','Na so! Correct!','Sharp ears! Correct!','DJ for the house!'],NO=['Chai! No be am.','Wrong tune o!','Ah-ahn! Close, but no.'],LATE=['You no tap! Time don go.','The DJ don stop!'];
+const WHY={fast:'Guessed before the tune could be heard',away:'Left the game mid-song, then got it right (Shazam?)',clock:'Answers like clockwork',robot:'Playing from a robot browser',check:'Failed the human check',spot:'Taps the exact same spot every time',perfect:'Never wrong, always the same speed'};
+const PICS=[['🥁','drum'],['🎺','trumpet'],['🎸','guitar'],['🎤','microphone'],['📻','radio'],['🍗','chicken'],['🐐','goat'],['⚽','football'],['🌶️','pepper']];
+const HK='gtg-history-v1'; let H=[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ini=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+const av=p=>`<span class="av" style="background:${p.col}">${esc(ini(p.name))}</span>`;
+const LET='ABCD';
+const fmt=n=>n.toLocaleString('en-NG');
+// points: 1000 at the first note, minus 40 a second, never below 200. Streak bonus +100 per tune in a row after the first, up to +300.
+const worth=t=>Math.max(200,Math.round(1000-40*t));
+const NOTE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parse(str){return str.split(' ').map(x=>{const [n,d]=x.split(':'),len=+(d||4);if(n==='r')return[0,len];const m=n.match(/^([A-G])([#b]?)(\d)$/);const midi=12*(+m[3]+1)+NOTE[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return[440*2**((midi-69)/12),len]})}
+let realOK=false, pack='classic', clip=null, clipG=null;
+let S, me=null, myCol=COLS[0], joinTimer, tick, autoT, botTimers=[], lastSec=0, eqRaf=0;
+
+/* ================= sound ================= */
+let AN=null, ac=null, NB, musicG, sfx, musicOn=true, sfxOn=true, mode=null, schedT=null, nextT=0, stepN=0;
+function A(){
+ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return null}
+  const m=ac.createGain();m.connect(ac.destination);
+  const comp=ac.createDynamicsCompressor();comp.connect(m);AN=ac.createAnalyser();AN.fftSize=512;AN.smoothingTimeConstant=.7;comp.connect(AN);
+  musicG=ac.createGain();musicG.gain.value=.32;musicG.connect(comp);
+  sfx=ac.createGain();sfx.gain.value=.9;sfx.connect(comp);
+  NB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ return ac;
+}
+function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(type,f,t,dur,v,dest,f2,a=.005){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(g,t,a,v,dur);o.connect(g).connect(dest);o.start(t);o.stop(t+a+dur+.05)}
+function nz(t,dur,v,dest,ft='highpass',ff=6000,q=1,ff2){const s=ac.createBufferSource();s.buffer=NB;s.loop=true;const f=ac.createBiquadFilter();f.type=ft;f.frequency.setValueAtTime(ff,t);if(ff2)f.frequency.exponentialRampToValueAtTime(ff2,t+dur);f.Q.value=q;const g=ac.createGain();env(g,t,.005,v,dur);s.connect(f).connect(g).connect(dest);s.start(t,Math.random());s.stop(t+dur+.05)}
+function tromb(f,t,d,vib){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*1.04,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);
+ if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=f*.035;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.1)}
+ lp.type='lowpass';lp.frequency.setValueAtTime(350,t);lp.frequency.linearRampToValueAtTime(1500,t+.08);lp.frequency.linearRampToValueAtTime(500,t+d);env(g,t,.03,.3,d);o.connect(lp).connect(g).connect(sfx);o.start(t);o.stop(t+d+.1)}
+function whistle(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(1800,t);o.frequency.linearRampToValueAtTime(2700,t+.15);o.frequency.linearRampToValueAtTime(2000,t+.4);env(g,t,.02,.07*v,.4);o.connect(g).connect(sfx);o.start(t);o.stop(t+.5)}
+function ref(t,n=1){for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.frequency.value=2900;l.frequency.value=38;lg.gain.value=180;l.connect(lg).connect(o.frequency);const s=t+k*.32,d=k===n-1?.6:.22;env(g,s,.01,.09,d);o.connect(g).connect(sfx);o.start(s);l.start(s);o.stop(s+d+.1);l.stop(s+d+.1)}}
+const FX={
+ pop:t=>osc('sine',380+Math.random()*120,t,.09,.18,sfx,1100),
+ tap:t=>osc('square',700,t,.05,.1,sfx),
+ lock:t=>{nz(t,.25,.25,sfx,'bandpass',500,2,4000);osc('triangle',1318,t+.12,.3,.22,sfx);osc('triangle',1760,t+.2,.3,.15,sfx)},
+ tick:(t,hi)=>{osc('sine',hi?1500:1050,t,.05,.35,sfx);osc('square',hi?3000:2100,t,.015,.05,sfx)},
+ heart:t=>{osc('sine',60,t,.12,.7,sfx,40);osc('sine',55,t+.18,.14,.55,sfx,38)},
+ ok:t=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>osc('triangle',f,t+i*.08,.28,.25,sfx));FX.cheer(t+.15,.5)},
+ no:t=>{[392,370,349].forEach((f,i)=>tromb(f,t+i*.3,.27));tromb(330,t+.9,.8,true)},
+ late:t=>{osc('sawtooth',110,t,.7,.16,sfx);osc('sawtooth',117,t,.7,.16,sfx);osc('square',55,t,.7,.1,sfx)},
+ boom:(t,n=1)=>{const k=Math.min(6,n);for(let i=0;i<k;i++){const s=t+i*.11;osc('sine',120,s,.35,.55,sfx,35);nz(s,.18,.18,sfx,'lowpass',900)}},
+ whistle:(t,n=3)=>ref(t,n),
+ horn:t=>{[0,.17,.34].forEach((d,k)=>{const L=k==2?.7:.12;[1,1.5,2.01,3].forEach(m=>osc('sawtooth',440*m,t+d,L,.07,sfx,440*m*.96,.01))})},
+ roll:t=>{for(let i=0;i<50;i++)nz(t+i*.034,.05,.04+.3*i/50,sfx,'bandpass',1800,1);nz(t+1.75,1.6,.35,sfx,'highpass',5000);osc('sine',100,t+1.75,.5,.6,sfx,40)},
+ cheer:(t,v=1)=>{for(let i=0;i<6;i++)nz(t+i*.07,1.1+Math.random()*.7,.1*v,sfx,'bandpass',500+Math.random()*1000,.7);whistle(t+.2,v);whistle(t+.7,v*.7)},
+ swoosh:t=>nz(t,.35,.2,sfx,'bandpass',300,1.5,3000),
+ uhoh:t=>{osc('square',523,t,.14,.08,sfx);osc('square',392,t+.2,.3,.08,sfx);osc('square',330,t+.55,.35,.07,sfx,300)},
+ lucky:t=>{[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>osc('triangle',f,t+i*.06,.22,.18,sfx))},
+ ding:t=>osc('triangle',1046.5,t,.4,.2,sfx)
+};
+function play(n,...a){if(!sfxOn||!A())return;try{FX[n](ac.currentTime+.02,...a)}catch(_){}}
+
+// ---- music: lobby/party grooves, and each tune remixed live in a different Naija style ----
+const ROOT=[110,87.31,130.81,98], MEL=[[880,0,1046.5,0,784,0,880,0],[698.5,0,880,0,1046.5,0,880,784],[784,0,1046.5,0,1174.7,0,1046.5,0],[784,0,987.8,0,880,0,784,659.3]];
+let M={notes:[],i:0,wait:0,cur:261.6};
+const bpm=()=>mode==='q'&&S.q?S.q.style.bpm:{lobby:104,chill:96,party:112}[mode]||104;
+function music(m){mode=m;if(!ac||!musicOn||!m)return;if(!schedT){nextT=ac.currentTime+.06;stepN=0;schedT=setInterval(sched,25)}}
+function restartSeq(){stepN=0;M.i=0;M.wait=0;if(ac)nextT=ac.currentTime+.08}
+function sched(){if(!ac)return;if(!mode||!musicOn){nextT=ac.currentTime+.05;return}const spb=60/bpm()/4;while(nextT<ac.currentTime+.12){try{beat(stepN,nextT,spb)}catch(_){}nextT+=spb;stepN=(stepN+1)%64}}
+function lead(st,f,t,d){const G=musicG;
+ if(st==='Afrobeats'){osc('triangle',f,t,d*.85,.2,G);osc('sine',f*2,t,d*.5,.05,G)}
+ else if(st==='Amapiano'){osc('sine',f,t,d*.9,.24,G,0,.03);osc('triangle',f/2,t,d*.8,.06,G,0,.03)}
+ else if(st==='Highlife'){osc('triangle',f,t,Math.min(d,.32),.22,G);osc('square',f,t,Math.min(d,.12),.04,G)}
+ else if(st==='Afro-house'){osc('sawtooth',f,t,d*.8,.05,G,0,.01);osc('triangle',f,t,d*.8,.17,G)}
+ else {osc('triangle',f,t,d*.8,.2,G);osc('square',f*2,t,d*.3,.02,G)}
+}
+function beat(s,t,spb){
+ const i=s%16, bar=s>>4, G=musicG;
+ const kick=v=>osc('sine',150,t,.16,v,G,42), clap=v=>nz(t,.12,v,G,'bandpass',1500,1.2), shk=v=>nz(t,.035,v,G,'highpass',7500), bell=(f,v)=>osc('triangle',f,t,.09,v,G), logd=(f,v)=>osc('sine',f*1.6,t,.32,v,G,f), hat=v=>nz(t,.12,v,G,'highpass',9000), talk=v=>osc('sine',260,t,.18,v,G,140,.01);
+ if(mode==='q'&&S.q){
+  // melody
+  if(M.wait<=0&&M.notes.length){const [f,len]=M.notes[M.i];if(f){lead(S.q.style.n,f,t,len*spb);M.cur=f}M.wait=len;M.i++;if(M.i>=M.notes.length){M.i=0;M.wait+=4}}
+  M.wait--;
+  let r=M.cur;while(r>130)r/=2;
+  const st=S.q.style.n;
+  if(st==='Afrobeats'){if([0,7,8,11].includes(i))kick(.6);if(i===4||i===12)clap(.22);shk(i%2?.07:.04);if([0,3,6,10].includes(i))bell(i===6?690:920,.05);if([0,3,6,10,14].includes(i))logd(r,.3)}
+  else if(st==='Amapiano'){if(i%4===0)kick(.4);if(i===4||i===12)nz(t,.05,.12,G,'bandpass',2600,2);shk(i%2?.06:.03);if([2,7,10,13].includes(i))logd(r*(i===13?1.5:1),.4)}
+  else if(st==='Highlife'){if(i===0||i===8)kick(.5);if(i===4||i===12)clap(.14);if([0,2,4,7,9,11,14].includes(i))bell(i%4?820:1100,.05);if(i%2===0)osc('triangle',r*(i%4?1.5:1),t,.12,.12,G);shk(.04)}
+  else if(st==='Afro-house'){if(i%4===0)kick(.65);if(i%4===2)hat(.07);if(i===4||i===12)clap(.2);if([3,6,11,14].includes(i))osc('sine',[300,360][i%2],t,.1,.1,G,220);if(i%8===0)logd(r,.25)}
+  else {if(i===0||i===8)kick(.55);if([0,3,6,8,11,14].includes(i))talk(i%3?.18:.28);shk(i%2?.08:.04);if(i===4||i===12)bell(1300,.05);if([0,10].includes(i))logd(r,.25)}
+  return;
+ }
+ const v=mode==='chill'?.55:1, r=ROOT[bar];
+ if([0,7,8,11].includes(i)||(mode==='party'&&(i===4||i===12)))kick(.7*v);
+ if(i===4||i===12)clap(.28*v);
+ shk((i%2?.09:.05)*v);
+ if([0,3,6,10,12].includes(i))bell(i===6||i===12?690:920,.08*v);
+ if([0,3,6,10,14].includes(i))logd(i===6||i===14?r*2:r,.42*v);
+ if(mode!=='chill'&&i%2===0){const f=MEL[bar][i/2];if(f)osc('triangle',f,t,.18,.07,G)}
+ if(mode==='party'&&i%2===1)osc('square',r*4,t,.04,.025,G);
+}
+
+/* ================= game ================= */
+function reset(){
+ S={phase:'lobby',players:[],round:0,deck:null,q:null,code:String(1000+Math.floor(Math.random()*9000)),qlog:[],hintL:0,caught:false};
+ me=null; stopClip(); botTimers.forEach(clearTimeout); botTimers=[]; clearInterval(joinTimer); clearInterval(tick); clearInterval(autoT);
+ const list=shuffle([...BOTS.map(n=>[n,'']),...CHEATS]); let i=0;
+ joinTimer=setInterval(()=>{ if(i>=list.length||S.phase!=='lobby'){clearInterval(joinTimer);return}
+  const p=mk(list[i][0],pick(COLS),false,list[i][1]); i++; S.players.push(p); render(); play('pop'); },300);
+ render(); music('lobby');
+}
+function mk(name,col,isMe,cheat=''){return{name,col,me:isMe,cheat,red:false,score:0,pts:0,streak:0,best:0,rank:0,prev:0,ans:null,at:0,tt:0,skill:.2+Math.random()*.8,away:false,awayN:0,fastN:0,times:[],flags:[],cleared:false,ok:0,run:0,leaves:0,chk:[0,0],taps:[],cAns:null}}
+const flagged=p=>p.flags.length>0&&!p.cleared;
+const act=()=>S?S.players.filter(p=>!p.red):[];
+const review=()=>S.players.filter(p=>flagged(p)&&!p.red);
+function flag(p,k){if(p.cleared||p.flags.includes(k))return false;p.flags.push(k);return true}
+// order: red cards last, under review can't take a prize, then most points, then quickest total time
+const standings=()=>S.players.slice().sort((a,b)=>(a.red-b.red)||(flagged(a)-flagged(b))||(b.score-a.score)||(a.tt-b.tt));
+const live=()=>S.players.slice().sort((a,b)=>(a.red-b.red)||(b.score-a.score)||(a.tt-b.tt));
+
+// Deezer's API has no CORS, so it is called the JSONP way: a script tag that calls us back.
+function dz(path){return new Promise((res,rej)=>{const cb='dz'+Math.random().toString(36).slice(2);const sc=document.createElement('script');const done=()=>{delete window[cb];sc.remove()};const to=setTimeout(()=>{done();rej('timeout')},6000);window[cb]=d=>{clearTimeout(to);done();d&&!d.error?res(d):rej('error')};sc.onerror=()=>{clearTimeout(to);done();rej('blocked')};sc.src='https://api.deezer.com/'+path+(path.includes('?')?'&':'?')+'output=jsonp&callback='+cb;document.head.appendChild(sc)})}
+function prefetch(s){if(s&&!S.pre[s[2]])S.pre[s[2]]=dz('track/'+s[2]).then(d=>d.preview&&d.readable!==false?d:null).catch(()=>null)}
+function ensureClip(){if(clip)return;clip=new Audio();clip.crossOrigin='anonymous';clip.preload='auto';
+ if(A()){try{clipG=ac.createGain();ac.createMediaElementSource(clip).connect(clipG);clipG.connect(ac.destination);if(AN)clipG.connect(AN)}catch(_){clipG=null}}}
+// phones only allow sound that starts from a tap, so the Start tap unlocks the clip player with a moment of silence
+function unlockClip(){ensureClip();try{const n=800,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);clip.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));clip.play().catch(()=>{})}catch(_){}}
+function stopClip(){if(clip){try{clip.pause()}catch(_){}}}
+function clipVol(v){if(clipG&&ac)clipG.gain.setTargetAtTime(v,ac.currentTime,.3);else if(clip)clip.volume=v}
+function start(){
+ clearInterval(joinTimer); S.styles=shuffle(STYLES);
+ if(pack==='real'){unlockClip();S.deck=shuffle(REAL);S.di=0;S.pre={};prefetch(S.deck[0]);prefetch(S.deck[1])}
+ else S.deck=shuffle(SONGS.map((_,i)=>i)).slice(0,ROUNDS);
+ play('horn'); setTimeout(next,1000);
+}
+function next(){
+ clearInterval(autoT);
+ if(pack==='real')return nextReal();
+ S.round++; const k=S.deck[S.round-1], s=SONGS[k];
+ const others=shuffle(SONGS.filter((_,j)=>j!==k)).slice(0,3).map(x=>x[0]);
+ const opts=shuffle([s[0],...others]);
+ begin({k,title:s[0],emo:s[1],clue:s[2],notes:parse(s[3]),style:S.styles[(S.round-1)%S.styles.length],opts,a:opts.indexOf(s[0])});
+}
+async function nextReal(){
+ S.round++; S.phase='load'; stopClip(); render(); music(null);
+ let s=null,d=null;
+ while(S.di<S.deck.length){s=S.deck[S.di++];prefetch(s);d=await S.pre[s[2]];if(d)break}
+ if(S.phase!=='load')return;
+ if(!d){S.round--;final();return}
+ prefetch(S.deck[S.di]);
+ const others=shuffle(REAL.filter(x=>x[2]!==s[2]&&x[0]!==s[0])).slice(0,3).map(x=>x[0]), opts=shuffle([s[0],...others]);
+ ensureClip();
+ clip.src=d.preview; clipVol(musicOn?1:0); if(clipG&&ac)clipG.gain.value=musicOn?1:0;
+ const q={k:-1,real:true,id:s[2],title:s[0],artist:s[1],cover:d.album&&d.album.cover_medium,emo:'🎤',clue:'Sung by '+s[1],notes:null,style:{n:'Real clip',bpm:104,c:'#ff3d8b'},opts,a:opts.indexOf(s[0])};
+ // the clock starts when the music actually starts, so slow phones and slow internet are not punished
+ let started=false; const go_=()=>{if(started||S.phase!=='load')return;started=true;begin(q)};
+ clip.onplaying=go_; setTimeout(go_,4000);
+ try{await clip.play()}catch(_){go_()}
+}
+function begin(q){
+ S.q=q;
+ S.phase='q'; S.t0=performance.now(); S.hintL=0; lastSec=LIM+1;
+ S.players.forEach(p=>{p.ans=null;p.away=false;p.at=0;p.pts=0});
+ act().filter(p=>!p.me).forEach(p=>{
+  let t,ok;
+  if(p.cheat==='fast'){t=450+Math.random()*450;ok=Math.random()<.95}
+  else if(p.cheat==='away'){p.away=true;p.leaves++;t=7000+Math.random()*4000;ok=Math.random()<.95}
+  else{if(Math.random()<.04)return; const knows=Math.random()<.5+p.skill*.42; ok=knows||Math.random()<.25; t=(knows?1800+Math.random()*7000*(1.3-p.skill*.7):6000+Math.random()*12000)}
+  t=Math.min(t,LIM*1000-300);
+  const wrong=[0,1,2,3].filter(x=>x!==S.q.a);
+  botTimers.push(setTimeout(()=>answer(p,ok?S.q.a:pick(wrong)),t));
+ });
+ if(q.real){render();music(null)}
+ else{M={notes:S.q.notes,i:0,wait:0,cur:S.q.notes.find(n=>n[0])[0]};render();play('swoosh');music('q');restartSeq()} clearInterval(tick); tick=setInterval(loop,100);
+}
+function answer(p,v){
+ if(p.red||p.ans!==null||S.phase!=='q')return;
+ p.ans=v; p.at=(performance.now()-S.t0)/1000;
+ if(p.me){play('tap');play('lock');renderPhone()}
+ const el=document.querySelector(`.tile[data-i="${S.players.indexOf(p)}"]`); if(el)el.classList.add('in');
+ const c=$('#cnt'); if(c)c.textContent=act().filter(x=>x.ans!==null).length;
+ if(act().every(x=>x.ans!==null)) setTimeout(reveal,600);
+}
+const hintHTML=()=>`<span class="hint${S.hintL>=1?'':' off'}">${S.hintL>=1?esc(S.q.emo+' '+S.q.clue):'💡 Clue at '+HINT1+'s'}</span><span class="hint${S.hintL>=2?'':' off'}">${S.hintL>=2?'Starts with '+esc(S.q.title[0]):'🔤 First letter at '+HINT2+'s'}</span>`;
+function loop(){
+ const el=(performance.now()-S.t0)/1000, left=Math.max(0,LIM-el), s=Math.ceil(left);
+ document.querySelectorAll('.timer i').forEach(e=>e.style.width=(left/LIM*100)+'%');
+ const w=$('#wv'); if(w)w.textContent=fmt(worth(el));
+ const hl=el>=HINT2?2:el>=HINT1?1:0;
+ if(hl!==S.hintL){S.hintL=hl;const h=$('#hints');if(h)h.innerHTML=hintHTML();const ph=$('#phint');if(ph)ph.textContent=hl>=2?`${S.q.emo} ${S.q.clue} · starts with ${S.q.title[0]}`:`${S.q.emo} ${S.q.clue}`;play('ding')}
+ if(s!==lastSec){lastSec=s;document.querySelectorAll('.secs').forEach(e=>e.textContent=s);if(s<=5&&s>0)play('tick',s<=2)}
+ if(left<=0) reveal();
+}
+function fairCheck(p){
+ if(p.ans===null)return false;
+ p.times.push(p.at); let n=false;
+ const right=p.ans===S.q.a;
+ if(p.at<1.2&&right&&++p.fastN>=2)n=flag(p,'fast')||n;
+ if(p.away&&right&&++p.awayN>=2)n=flag(p,'away')||n;
+ if(right){p.run++}else p.run=0;
+ if(p.run>=8){const t=p.times.slice(-8),m=t.reduce((a,b)=>a+b)/8,sd=Math.sqrt(t.reduce((a,b)=>a+(b-m)**2,0)/8);if(sd<.35)n=flag(p,'perfect')||n}
+ if(p.times.length>=6){const m=p.times.reduce((a,b)=>a+b)/p.times.length,sd=Math.sqrt(p.times.reduce((a,b)=>a+(b-m)**2,0)/p.times.length);if(sd<.15)n=flag(p,'clock')||n}
+ return n;
+}
+function reveal(){
+ if(S.phase!=='q')return; clearInterval(tick); botTimers.forEach(clearTimeout); botTimers=[];
+ live().forEach((p,i)=>p.prev=i+1);
+ let caught=false; const A_=act(), ts=[];
+ A_.forEach(p=>{
+  p.tt+=p.ans===null?LIM:p.at;
+  if(fairCheck(p))caught=true;
+  if(p.ans===S.q.a){p.streak++;p.pts=worth(p.at)+Math.min(300,(p.streak-1)*100);p.score+=p.pts;p.ok++;ts.push(p.at)}else{p.streak=0;p.pts=0}
+  p.best=Math.max(p.best,p.streak);
+ });
+ live().forEach((p,i)=>{p.rank=i+1;if(S.round===1)p.prev=p.rank});
+ S.qlog.push({s:S.q.title,ok:ts.length,n:A_.length,ts:ts.map(r1)});
+ S.phase='reveal'; S.caught=caught; S.line=null; render(); if(S.q.real)clipVol(musicOn?.35:0); else music('chill');
+ play(ts.length?'ding':'uhoh');
+ if(me&&!me.red)setTimeout(()=>play(me.ans===S.q.a?'ok':me.ans===null?'late':'no'),600);
+ if(caught)setTimeout(()=>play('uhoh'),1500);
+ autoNext();
+}
+const over=()=>S.round>=ROUNDS;
+function autoNext(){
+ clearInterval(autoT); let n=AUTO;
+ const lab=()=>{const b=$('#nx');if(b)b.textContent=(over()?'Final results':'Next tune')+` (${n})`};
+ lab(); autoT=setInterval(()=>{n--; if(n<=0){clearInterval(autoT);go()}else lab()},1000);
+}
+function go(){clearInterval(autoT); if(S.phase!=='reveal')return; if(over())final(); else if(CHECKS.includes(S.round))check(); else next()}
+// human check: tap the picture we name. Positions shuffle on every phone, so a fixed auto-tapper fails.
+function check(){
+ stopClip();
+ const pics=shuffle(PICS).slice(0,6); S.chk={pics,target:pick(pics.slice(0,4)),t0:performance.now(),lim:6};
+ S.phase='check'; lastSec=7; act().forEach(p=>p.cAns=null);
+ act().filter(p=>!p.me).forEach(p=>{
+  if(p.cheat==='fast')botTimers.push(setTimeout(()=>checkTap(p,S.chk.pics[5][0]),250));
+  else botTimers.push(setTimeout(()=>checkTap(p,S.chk.target[0]),1300+Math.random()*2800));
+ });
+ render(); play('ding'); music('chill'); clearInterval(tick);
+ tick=setInterval(()=>{const left=Math.max(0,S.chk.lim-(performance.now()-S.chk.t0)/1000),s=Math.ceil(left);
+  document.querySelectorAll('.timer i').forEach(e=>e.style.width=(left/S.chk.lim*100)+'%');
+  if(s!==lastSec){lastSec=s;document.querySelectorAll('.secs').forEach(e=>e.textContent=s)}
+  if(left<=0)endCheck()},100);
+}
+function checkTap(p,emo){
+ if(S.phase!=='check'||p.cAns!==null||p.red)return;
+ const t=(performance.now()-S.chk.t0)/1000; p.cAns=emo===S.chk.target[0]&&t>=.6;
+ if(p.me){play(p.cAns?'ding':'uhoh');renderPhone()}
+ const el=document.querySelector(`.tile[data-i="${S.players.indexOf(p)}"]`); if(el)el.classList.add(p.cAns?'ok':'bad');
+ const c=$('#ccnt'); if(c)c.textContent=act().filter(x=>x.cAns!==null).length;
+ if(act().every(x=>x.cAns!==null))setTimeout(endCheck,500);
+}
+function endCheck(){
+ if(S.phase!=='check')return; clearInterval(tick); botTimers.forEach(clearTimeout); botTimers=[];
+ let caught=false; act().forEach(p=>{if(p.cAns){p.chk[0]++}else{p.chk[1]++;if(flag(p,'check'))caught=true}});
+ if(caught)play('uhoh'); setTimeout(next,caught?1400:700);
+}
+function final(){
+ clearInterval(autoT); stopClip(); S.phase='drum'; render(); music(null); play('roll');
+ setTimeout(()=>{S.phase='end';saveGame();render();confetti();play('horn');setTimeout(()=>play('cheer',1.3),500);music('party')},1900);
+}
+function redCard(p){p.red=true;p.ans=null;play('whistle',1);setTimeout(()=>play('boom',1),300);
+ if(S.phase==='q'&&act().every(x=>x.ans!==null))setTimeout(reveal,400);
+ render()}
+
+/* ================= host ================= */
+function tile(p){const i=S.players.indexOf(p);
+ return `<div class="tile${p.me?' me':''}${S.phase==='q'&&p.ans!==null?' in':''}${S.phase==='reveal'&&!p.red?(p.ans===S.q.a?' ok':' bad'):''}${S.phase==='check'&&p.cAns!==null?(p.cAns?' ok':' bad'):''}" data-i="${i}" title="${esc(p.name)}" style="${p.red?'opacity:.35':''}">${p.red?'<span class="flag">🟥</span>':flagged(p)?'<span class="flag">🤖</span>':''}${av(p)}<span>${esc(p.name)}</span></div>`}
+function revStrip(){const R=review();if(!R.length)return'';return `<div class="rev"><b>🤖 Under review</b>${R.map(p=>{const i=S.players.indexOf(p);return `<span class="rv" title="${esc(p.flags.map(k=>WHY[k]).join(', '))}">${esc(p.name)} · ${esc(WHY[p.flags[0]])}<button data-clear="${i}" aria-label="Clear ${esc(p.name)}">Clear</button><button class="red" data-red="${i}" aria-label="Red card ${esc(p.name)}">🟥 Red card</button></span>`}).join('')}</div>`}
+function lbRow(p){const mv=p.prev-p.rank;return `<div class="${p.me?'me':''}"><b>${p.rank}</b>${av(p)}<span>${esc(p.name)}${flagged(p)?' 🤖':''}${p.streak>=3?' 🔥':''}</span><b>${fmt(p.score)}</b><small class="${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲'+mv:mv<0?'▼'+(-mv):''}</small></div>`}
+function renderHost(){
+ const h=$('#host'), P=S.players, L=act();
+ if(S.phase==='lobby'){
+  h.innerHTML=`<div class="bar"><span class="pill">Lobby</span><span class="pill">${P.length} joined</span></div>
+  <div class="code">${qr()}<div><span>Tap the WhatsApp link, or join at <strong>guessthegbedu.ng</strong>, then enter code</span><b>${S.code}</b></div></div>
+  <div class="rules"><div><b>🎧</b>A tune plays, remixed Naija style. Turn your volume up!</div><div><b>👆</b>Tap the right song out of four. One tap only.</div><div><b>⚡</b>Faster right answers score more. 10 tunes, most points wins.</div></div>
+  <div class="grid lobby">${P.map(tile).join('')||'<span style="opacity:.7">Waiting for players…</span>'}</div>
+  <div class="fair"><strong>Fair play is on.</strong> Leaving the game mid-song to use Shazam, guessing before the tune can be heard, clockwork timing, auto-tappers, robot browsers and failed human checks earn a 🤖 Under review badge. You can clear them or show a 🟥 red card. Nobody under review takes a prize.</div>
+  <div class="pack" role="group" aria-label="Music"><button data-pack="real" aria-pressed="${pack==='real'}" ${realOK?'':'disabled'}><b>🎤 Real Naija hits</b><span>${realOK?`30-second clips of ${REAL.length} songs, from Deezer`:'Plays on the hosted game. This preview page can\'t reach Deezer.'}</span></button><button data-pack="classic" aria-pressed="${pack==='classic'}"><b>🎼 Classic tunes, remixed</b><span>Happy Birthday, Jingle Bells and more as Afrobeats</span></button></div>
+  <div class="bar"><span style="opacity:.8">${ROUNDS} tunes · ${LIM} seconds each · clues at ${HINT1}s and ${HINT2}s</span><button class="btn" id="go" ${P.length<2?'disabled':''}>Start game</button></div>`;
+  return;
+ }
+ if(S.phase==='q'){
+  const q=S.q, n=L.filter(p=>p.ans!==null).length;
+  h.innerHTML=`<div class="bar"><span class="pill">Tune ${S.round} of ${ROUNDS}</span><span class="pill"><span class="secs">${LIM}</span>s · <span id="cnt">${n}</span> of ${L.length} guessed</span></div>
+  <div class="timer"><i></i></div>
+  <div class="deck"><div class="vinyl go"><i style="background:${q.style.c}">?</i></div><div style="display:grid;gap:8px"><h2>Wetin dey play?</h2><span class="style">${q.real?'<b>Real clip</b> · music previews by Deezer':`Remixed as <b>${q.style.n}</b>`}</span><canvas id="eq" aria-hidden="true"></canvas></div></div>
+  <div class="hints" id="hints">${hintHTML()}</div>
+  <div class="opts">${q.opts.map((o,i)=>`<div class="o${i}"><em>${LET[i]}</em>${esc(o)}</div>`).join('')}</div>
+  ${revStrip()}
+  <div class="grid">${P.map(tile).join('')}</div>
+  <div class="bar" style="margin-top:auto"><span style="opacity:.8">Players are guessing on their phones</span><button class="btn alt" id="end">Stop the tune</button></div>`;
+  eq(); return;
+ }
+ if(S.phase==='reveal'){
+  const q=S.q, cnt=[0,1,2,3].map(i=>L.filter(p=>p.ans===i).length), ok=cnt[q.a];
+  const ff=L.filter(p=>p.ans===q.a).sort((a,b)=>a.at-b.at).slice(0,3), board=live().filter(p=>!p.red).slice(0,8);
+  if(me&&!me.red&&!board.includes(me))board.push(me);
+  h.innerHTML=`<div class="bar"><span class="pill">Tune ${S.round} of ${ROUNDS}</span><span class="pill hot">${ok} of ${L.length} got it</span></div>
+  <div class="ans">${q.cover?`<img class="cov" src="${esc(q.cover)}" alt="">`:`<span class="big">${q.emo}</span>`}<div><h2>It was <span>${esc(q.title)}</span></h2><p>${q.real?`by ${esc(q.artist)} · <a href="https://www.deezer.com/track/${q.id}" target="_blank" rel="noopener">Hear the full song on Deezer</a>.`:`Remixed as ${q.style.n}.`} ${ok===0?'Nobody sabi this one!':ok===L.length?'Everybody knew it!':''}</p></div></div>
+  <div class="opts">${q.opts.map((o,i)=>`<div class="o${i} ${i===q.a?'win':'dim'}"><em>${LET[i]}</em>${esc(o)}<small>${cnt[i]}</small></div>`).join('')}</div>
+  <div class="cols2"><div class="box"><h3>⚡ Fastest fingers</h3>${ff.map((p,i)=>`<div class="ff">${['🥇','🥈','🥉'][i]} ${av(p)}<span>${esc(p.name)}${flagged(p)?' 🤖':''}</span><b>${p.at.toFixed(1)}s</b></div>`).join('')||'<p style="margin:0;opacity:.8">Nobody got it.</p>'}</div>
+  <div class="box"><h3>Leaderboard</h3><div class="lb">${board.map(lbRow).join('')}</div></div></div>
+  ${revStrip()}
+  <div class="bar" style="margin-top:auto"><span style="opacity:.8">${S.caught?'Fair play caught something. Check before the prize!':over()?'That was the last tune!':CHECKS.includes(S.round)?'Quick human check next.':pick(['Who get the sharpest ears?','Gbedu dey burst!','Next tune loading…'])}</span>
+  <button class="btn${over()?' gold':''}" id="nx">${over()?'Final results':'Next tune'}</button></div>`;
+  return;
+ }
+ if(S.phase==='check'){const done=L.filter(p=>p.cAns!==null).length;
+  h.innerHTML=`<div class="bar"><span class="pill">Human check · after tune ${S.round}</span><span class="pill"><span class="secs">6</span>s · <span id="ccnt">${done}</span> of ${L.length} done</span></div><div class="timer"><i></i></div>
+  <div class="bar qrow"><div class="stmt"><h2>🧍 Human check! Everybody tap the <span style="color:var(--sun)">${esc(S.chk.target[1])}</span> on your phone.</h2><p style="margin:6px 0 0;opacity:.85">Pictures are in a different place on every phone. Bots and auto-tappers fail this.</p></div><div class="hc">${S.chk.target[0]}</div></div>
+  ${revStrip()}<div class="grid">${P.map(tile).join('')}</div>`;return}
+ if(S.phase==='load'){h.innerHTML=`<div class="champ"><div class="vinyl go"><i>${S.round}</i></div><h2>Tune ${S.round} of ${ROUNDS} loading…</h2><p style="opacity:.85;margin:0">Get ready. Fingers on your phone!</p></div>`;return}
+ if(S.phase==='drum'){h.innerHTML=`<div class="champ"><div class="crown">🥁</div><h2>And the sharpest ears belong to…</h2></div>`;return}
+ // end
+ const st=standings(), top=st.slice(0,3), held=S.players.filter(p=>flagged(p)&&!p.red);
+ h.innerHTML=`<canvas id="confetti"></canvas><div class="bar"><span class="pill">Final results</span><span class="pill">${P.length} players · ${ROUNDS} tunes</span></div>
+ <div class="pod">${[1,0,2].map(k=>{const p=top[k];if(!p)return'<div></div>';return `<div class="p${k+1}">${k===0?'<span class="crown">👑</span>':''}${av(p)}<span class="nm">${esc(p.name)}</span><span>${fmt(p.score)} pts</span><div class="st">${k+1}</div></div>`}).join('')}</div>
+ <div class="box"><h3>Next on the table</h3><div class="lb">${st.slice(3,8).map((p,i)=>{p.rank=i+4;p.prev=p.rank;return lbRow(p)}).join('')}</div></div>
+ ${held.length?`<div class="rev"><b>🤖 Held from the podium:</b>${held.map(p=>`<span class="rv">${esc(p.name)} · ${fmt(p.score)} pts<button data-clear="${S.players.indexOf(p)}">Clear</button></span>`).join('')}</div>`:''}
+ <div><div class="small" style="opacity:.8;margin-bottom:6px">Tunes this game, with the share who got each one</div><div class="chips">${S.qlog.map(q=>`<span class="${q.ok/q.n>=.5?'ok':'no'}">${esc(q.s)} · ${Math.round(q.ok/q.n*100)}%</span>`).join('')}</div></div>
+ <div class="bar" style="margin-top:auto"><span style="opacity:.8">${held.length?'Under review players can\'t take a prize until you clear them':'Clean game! Pay the winner.'}</span><button class="btn alt" id="again">Play again</button></div>`;
+}
+function qr(){
+ let s='';const r=(x,y,w,h)=>s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+ [[0,0],[14,0],[0,14]].forEach(([x,y])=>{r(x,y,7,1);r(x,y+6,7,1);r(x,y,1,7);r(x+6,y,1,7);r(x+2,y+2,3,3)});
+ let seed=+S.code;for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;seed=(seed*9301+49297)%233280;if(seed/233280>.55)r(x,y,1,1)}
+ return `<svg class="qr" viewBox="0 0 21 21" fill="#0f2170" aria-label="Join QR code (sample)">${s}</svg>`;
+}
+// live equaliser, drawn from the real audio output
+function eq(){
+ cancelAnimationFrame(eqRaf); const c=$('#eq'); if(!c)return;
+ const x=c.getContext('2d'), buf=new Uint8Array(256), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ (function d(){if(!document.body.contains(c)||S.phase!=='q')return;
+  const W=c.width=c.clientWidth, Ht=c.height=c.clientHeight, n=24, bw=W/n;
+  if(AN&&musicOn)AN.getByteFrequencyData(buf);
+  x.clearRect(0,0,W,Ht);
+  for(let i=0;i<n;i++){const v=AN&&musicOn?buf[Math.min(255,Math.round(2*1.22**i))]/255:.25+.2*Math.sin(performance.now()/300+i);const h=Math.max(4,v*Ht);x.fillStyle=i%3===0?'#ffc53d':'#ff3d8b';x.fillRect(i*bw+2,Ht-h,bw-4,h)}
+  if(!reduce)eqRaf=requestAnimationFrame(d)})();
+}
+
+/* ================= phone ================= */
+function renderPhone(){
+ const sc=$('#scr'), L=act();
+ if(!me){
+  if(S.phase==='lobby'&&$('#join'))return; // keep what the player is typing while others join
+  if(S.phase!=='lobby'){sc.innerHTML=`<div class="mid"><div class="wait">⏳</div><h3>Game don start</h3><p>You go join the next one.</p><button class="sbtn" id="again">Start a new game</button></div>`;return}
+  sc.innerHTML=`<div class="mid"><div class="wait">🎧</div><h3>Guess the <em>Gbedu</em></h3><p>Game code <strong>${S.code}</strong></p>
+  <form id="join" style="display:grid;gap:12px;width:100%"><input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off">
+  <div class="cols" role="group" aria-label="Pick a colour">${COLS.map(c=>`<button type="button" style="background:${c}" data-col="${c}" aria-pressed="${c===myCol}" aria-label="Colour"></button>`).join('')}</div>
+  <button class="btn">Join game</button></form>
+  <button type="button" class="linkb" id="hlp2">How to play</button>
+  <p class="small">Stay on this screen while a tune plays: leaving to use Shazam gets a 🤖 Under review badge.</p></div>`;
+  return;
+ }
+ const fl=flagged(me);
+ const foot=`<div class="me-score"><span>${av(me)} ${esc(me.name)}</span><span>${me.red?'🟥 Red card':fl?'🤖 Under review':fmt(me.score)+' pts'}</span></div>`;
+ const held=fl&&!me.red?`<div class="held"><strong>🤖 Under review:</strong> ${esc(WHY[me.flags[0]])}. You can keep playing, but the host must clear you before you can take a prize.</div>`:'';
+ if(S.phase==='lobby'){sc.innerHTML=`<div class="mid"><div class="wait">🎉</div><h3>You're in!</h3><p>See your name on the big screen? Turn your volume up small. The host go start soon.</p><p class="small">${S.players.length} players waiting</p></div>${foot}`;return}
+ if(me.red&&S.phase!=='end'){sc.innerHTML=`<div class="mid"><div class="wait">🟥</div><h3>Red card</h3><p>The host removed you from this game for unfair play.</p></div>${foot}`;return}
+ if(S.phase==='q'){
+  if(me.ans!==null){sc.innerHTML=`<div class="mid"><div class="wait">🤞</div><h3>Locked in</h3><div class="pbtn" style="flex:none;width:100%"><button class="o${me.ans}" disabled style="min-height:64px"><em>${LET[me.ans]}</em>${esc(S.q.opts[me.ans])}</button></div><p>Tapped at <strong>${me.at.toFixed(1)}s</strong>. Shey you sure?</p><p class="small">Waiting for the others…</p>${held}</div>${foot}`;return}
+  sc.innerHTML=`<div class="ptimer"><span>Tune ${S.round} of ${ROUNDS} · ${S.q.style.n}</span><span><span class="secs">${LIM}</span>s</span></div><div class="timer" style="background:light-dark(#2a10301a,#fff2)"><i></i></div>
+  <div class="worth"><span class="mini-eq"><i></i><i></i><i></i><i></i><i></i></span><span>Worth <b id="wv">1,000</b> pts</span>${me.streak?`<span>🔥 ${me.streak}</span>`:'<span></span>'}</div>
+  <p class="phint" id="phint">${S.hintL?esc(S.q.emo+' '+S.q.clue)+(S.hintL>1?' · starts with '+esc(S.q.title[0]):''):'Listen well…'}</p>
+  <div class="pbtn">${S.q.opts.map((o,i)=>`<button class="o${i}" data-a="${i}"><em>${LET[i]}</em>${esc(o)}</button>`).join('')}</div>`;
+  return;
+ }
+ if(S.phase==='reveal'){
+  const ok=me.ans===S.q.a, late=me.ans===null;
+  if(!S.line)S.line=ok?pick(OK):late?pick(LATE):pick(NO);
+  sc.innerHTML=`<div class="mid" style="width:100%"><div class="res ${ok?'ok':late?'late':'no'}" style="width:100%"><span>${esc(S.line)}</span><b>${ok?'+'+fmt(me.pts):'+0'}</b><span>It was ${esc(S.q.title)}${S.q.real?' by '+esc(S.q.artist):' '+S.q.emo}</span>${ok&&me.streak>1?`<span>🔥 ${me.streak} in a row, +${Math.min(300,(me.streak-1)*100)} bonus</span>`:''}</div>
+  <div class="rank"><div><b>#${me.rank}</b><span class="small">of ${L.length}</span></div><div><b>${fmt(me.score)}</b><span class="small">points</span></div></div>
+  ${me.prev&&me.prev!==me.rank?`<p>${me.prev>me.rank?'▲ Up '+(me.prev-me.rank)+' places!':'▼ Down '+(me.rank-me.prev)+'. Oya catch up!'}</p>`:''}${held}</div>${foot}`;
+  return;
+ }
+ if(S.phase==='check'){
+  if(me.cAns!==null){sc.innerHTML=`<div class="mid"><div class="wait">${me.cAns?'✅':'🤖'}</div><h3>${me.cAns?'Human confirmed!':'Hmm, that no be am'}</h3><p>${me.cAns?'Correct. Next tune dey come.':'The host will check your account.'}</p></div>${foot}`;return}
+  sc.innerHTML=`<div class="ptimer"><span>🧍 Human check</span><span><span class="secs">6</span>s</span></div><div class="timer" style="background:light-dark(#2a10301a,#fff2)"><i></i></div>
+  <div class="pq">Tap the <strong>${esc(S.chk.target[1])}</strong></div>
+  <div class="chk">${shuffle(S.chk.pics).map(x=>`<button data-chk="${x[0]}" aria-label="${esc(x[1])}">${x[0]}</button>`).join('')}</div>`;return}
+ if(S.phase==='load'){sc.innerHTML=`<div class="mid"><div class="wait">🎧</div><h3>Tune ${S.round} dey come…</h3><p>Listen to the big screen speaker.</p></div>${foot}`;return}
+ if(S.phase==='drum'){sc.innerHTML=`<div class="mid"><div class="wait">🥁</div><h3>Drumroll…</h3><p>Look the big screen!</p></div>${foot}`;return}
+ // end
+ const st=standings(), pos=st.indexOf(me)+1, w=st[0];
+ const msg=fl?'Fair play flagged your answers. The host must clear you before you get a ranking.':pos===1?'Chairman of the gbedu! Na you get the sharpest ears! 👑':pos<=3?'Podium finish! Sharp ears.':`${esc(w.name)} took the crown with ${fmt(w.score)} points.`;
+ const share=pos===1?`I won Guess the Gbedu! 🎧👑 ${fmt(me.score)} points, #1 out of ${S.players.length}. Who get better ears?`:`I scored ${fmt(me.score)} in Guess the Gbedu (#${pos} of ${S.players.length}) 🎧 Who fit name tunes faster?`;
+ sc.innerHTML=`<div class="mid"><div class="wait">${fl?'🔍':pos===1?'👑':pos<=3?['🥇','🥈','🥉'][pos-1]:'🎧'}</div><h3>${fl?'🤖 Under review':pos===1?'You won!':`You finished #${pos}`}</h3><p>${msg}</p>
+ <div class="rank"><div><b>${fmt(me.score)}</b><span class="small">points</span></div><div><b>${me.ok}/${ROUNDS}</b><span class="small">tunes right</span></div><div><b>${me.best}</b><span class="small">best streak</span></div></div>
+ ${fl?'':`<button class="sbtn" id="share" data-text="${esc(share)}">Copy brag for WhatsApp</button><p class="small" id="shared" aria-live="polite"></p>`}</div>${foot}`;
+}
+function render(){renderHost();renderPhone()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ A(); if(mode)music(mode);
+ const t=e.target.closest('button'); if(!t)return;
+ if(t.dataset.pack){if(S.phase==='lobby'&&(t.dataset.pack!=='real'||realOK)){pack=t.dataset.pack;play('tap');renderHost()}return}
+ if(t.dataset.col){myCol=t.dataset.col;play('pop');document.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===myCol));return}
+ if(t.dataset.a!==undefined&&me){if(!e.isTrusted||(e.clientX===0&&e.clientY===0))flag(me,'robot');tapSpot(e);answer(me,+t.dataset.a);return}
+ if(t.dataset.chk&&me){if(!e.isTrusted)flag(me,'robot');checkTap(me,t.dataset.chk);return}
+ if(t.dataset.hclear){const [g,p]=t.dataset.hclear.split(',').map(Number);if(H[g]&&H[g].players[p]){H[g].players[p].f='';storeH();play('ding');renderDash()}return}
+ if(t.dataset.clear!==undefined){const p=S.players[+t.dataset.clear];if(p){p.cleared=true;play('ding');render()}return}
+ if(t.dataset.red!==undefined){const p=S.players[+t.dataset.red];if(p)redCard(p);return}
+ switch(t.id){
+  case 'go': t.disabled=true; start(); break;
+  case 'end': reveal(); break;
+  case 'nx': go(); break;
+  case 'again': reset(); break;
+  case 'hlp': case 'hlp2': help(true); break;
+  case 'hok': help(false); break;
+  case 'dsh': showDash($('#dash').hidden); break;
+  case 'clrS': H=H.filter(g=>!g.sample); storeH(); renderDash(); break;
+  case 'share': {const tx=t.dataset.text;const done=m=>{const s=$('#shared');if(s)s.textContent=m};
+   if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>done('Copied! Paste am for the group.'),()=>done(tx));else done(tx);play('ding');break}
+  case 'tH': case 'tP': view(t.id==='tH'?'host':'phone'); play('tap'); break;
+  case 'mus': musicOn=!musicOn; t.textContent=musicOn?'Music on':'Music off'; t.setAttribute('aria-pressed',musicOn); if(musicOn)music(mode); if(S.q&&S.q.real&&(S.phase==='q'||S.phase==='reveal'))clipVol(musicOn?(S.phase==='q'?1:.35):0); break;
+  case 'fx': sfxOn=!sfxOn; t.textContent=sfxOn?'Sounds on':'Sounds off'; t.setAttribute('aria-pressed',sfxOn); play('ding'); break;
+ }
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault(); if(me||S.phase!=='lobby')return; const n=$('#nm').value.trim().slice(0,14)||'You';
+ me=mk(n,myCol,true); if(navigator.webdriver)flag(me,'robot');
+ S.players.push(me); render(); play('ding');
+ if(innerWidth<=900) setTimeout(()=>view('host'),900);
+});
+// leaving the page while a tune plays = probably Shazam or Google
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.phase==='q'||S.phase==='check')&&me&&!me.red&&me.ans===null){me.away=true;me.leaves++}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#help').hidden)help(false)});
+addEventListener('hashchange',()=>showDash(location.hash==='#dashboard'));
+// same pixel tapped 5 times in a row = auto-clicker
+function tapSpot(e){me.taps.push(Math.round(e.clientX)+','+Math.round(e.clientY));const t=me.taps.slice(-5);if(t.length===5&&t.every(x=>x===t[0]))flag(me,'spot')}
+function help(on){$('#help').hidden=!on;if(on)$('#hok').focus();else{try{localStorage.setItem('gtg-help-seen','1')}catch(_){}}play('tap')}
+function showDash(on){
+ $('#dash').hidden=!on; $('#main').hidden=on; $('#tabs').style.visibility=on?'hidden':''; $('#foot').hidden=on;
+ $('#dsh').textContent=on?'Back to game':'Dashboard';
+ if(on){renderDash();scrollTo(0,0);if(location.hash!=='#dashboard')history.replaceState(null,'','#dashboard')}else if(location.hash)history.replaceState(null,'',' ');
+}
+
+/* ================= dashboard ================= */
+const sdev=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+function r1(x){return Math.round(x*10)/10}
+function saveGame(){
+ const st=standings(), g={at:Date.now(),sample:false,n:S.players.length,qs:S.qlog,players:S.players.map(p=>({n:p.name,f:p.red?'red':flagged(p)?p.flags[0]:'',score:p.score,times:p.times.map(r1),ok:p.ok,lv:p.leaves||0,chk:p.chk,win:false}))};
+ const w=g.players[S.players.indexOf(st[0])]; if(w&&!w.f)w.win=true;
+ H.unshift(g); H=H.slice(0,50); storeH();
+}
+function sampleGames(){
+ const out=[], now=Date.now();
+ for(let k=0;k<6;k++){
+  const ps=shuffle(BOTS).slice(0,20+Math.floor(Math.random()*8)).map(n=>({n,cheat:'',skill:.2+Math.random()*.8}));
+  if(k%2===0)ps.push({n:'SharpSharp99',cheat:'fast'});
+  if(k%3===0)ps.push({n:'Oga Shazam',cheat:'away'});
+  if(k===4)ps.push({n:'AutoTap Pro',cheat:'clock'});
+  ps.forEach(p=>Object.assign(p,{score:0,times:[],ok:0,lv:0,chk:[0,0],streak:0}));
+  const qs=[];
+  shuffle(SONGS).slice(0,ROUNDS).forEach((s,r)=>{const ts=[],hard=Math.random()*.3;
+   ps.forEach(p=>{let t,ok;
+    if(p.cheat==='fast'){t=.5+Math.random()*.4;ok=Math.random()<.95}
+    else if(p.cheat==='away'){t=7+Math.random()*4;ok=Math.random()<.95;p.lv++}
+    else if(p.cheat==='clock'){t=3+Math.random()*.1;ok=Math.random()<.9}
+    else{if(Math.random()<.04)return;const kn=Math.random()<.5+p.skill*.42-hard;ok=kn||Math.random()<.25;t=kn?1.8+Math.random()*7*(1.3-p.skill*.7):6+Math.random()*12}
+    t=Math.min(t,LIM-.3);p.times.push(r1(t));
+    if(ok){p.streak++;p.score+=worth(t)+Math.min(300,(p.streak-1)*100);p.ok++;ts.push(r1(t))}else p.streak=0});
+   qs.push({s:s[0],ok:ts.length,n:ps.length,ts});
+   if(CHECKS.includes(r+1))ps.forEach(p=>{if(p.cheat==='fast')p.chk[1]++;else p.chk[0]++});
+  });
+  const players=ps.map(p=>({n:p.n,f:p.cheat==='fast'?'check':p.cheat==='away'?'away':p.cheat==='clock'?'clock':'',score:p.score,times:p.times,ok:p.ok,lv:p.lv,chk:p.chk,win:false}));
+  const w=players.slice().sort((a,b)=>(!!a.f-!!b.f)||(b.score-a.score))[0]; if(w&&!w.f)w.win=true;
+  const d=new Date(now-(k*3+1)*864e5);d.setHours(20,30,0,0);
+  out.push({at:+d,sample:true,n:ps.length,qs,players});
+ }
+ return out;
+}
+function loadH(){try{const h=JSON.parse(localStorage.getItem(HK));if(Array.isArray(h)){H=h;return}}catch(_){}H=sampleGames();storeH()}
+function storeH(){try{localStorage.setItem(HK,JSON.stringify(H))}catch(_){}}
+function renderDash(){
+ const G=H, allP=G.flatMap(g=>g.players), times=allP.flatMap(p=>p.times);
+ const revs=[];G.forEach((g,gi)=>g.players.forEach((p,pi)=>{if(p.f&&p.f!=='red')revs.push({p,g,gi,pi})}));
+ $('#dsub').innerHTML=`Every game hosted on this device. ${G.some(g=>g.sample)?'Includes sample games so you can see how it fills up. <button class="sbtn alt" id="clrS">Remove sample games</button>':''}`;
+ const wins=G.map(g=>g.players.find(p=>p.win)).filter(Boolean), avgW=wins.length?wins.reduce((a,p)=>a+p.score,0)/wins.length:0;
+ $('#tiles').innerHTML=[[G.length,'games played'],[new Set(allP.map(p=>p.n)).size,'different players'],[fmt(times.length),'guesses made'],[fmt(Math.round(avgW)),'average winning score'],[revs.length,'🤖 under review']].map(([b,s])=>`<div class="dtile"><b>${b}</b><span>${s}</span></div>`).join('');
+ const pm={};allP.forEach(p=>{const m=pm[p.n]||(pm[p.n]={n:p.n,g:0,t:[],ok:0,lv:0,cp:0,cf:0,f:''});m.g++;m.t.push(...p.times);m.ok+=p.ok;m.lv+=p.lv||0;m.cp+=p.chk?p.chk[0]:0;m.cf+=p.chk?p.chk[1]:0;if(p.f)m.f=p.f});
+ const rows=Object.values(pm).map(m=>{const a=m.t.length,avg=a?m.t.reduce((x,y)=>x+y)/a:0,sd=sdev(m.t),acc=a?m.ok/a:0;
+  const hot={avg:a>=3&&avg<2,sd:a>=5&&sd!==null&&sd<.3,acc:a>=8&&acc===1,lv:m.lv>=2,cf:m.cf>0};
+  const score=(hot.avg?2:0)+(hot.sd?2:0)+(hot.acc?1:0)+(hot.lv?1:0)+(hot.cf?3:0)+(m.f?3:0);
+  return{...m,a,avg,sd,acc,hot,score}}).sort((x,y)=>y.score-x.score||x.avg-y.avg);
+ const td=(v,h)=>`<td class="n${h?' hot':''}">${v}</td>`;
+ $('#radar').innerHTML=rows.slice(0,14).map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${m.g}</td><td class="n">${m.a}</td>${td(m.a?r1(m.avg)+'s':'–',m.hot.avg)}${td(m.sd===null?'–':'±'+m.sd.toFixed(2)+'s',m.hot.sd)}${td(m.a?Math.round(m.acc*100)+'%':'–',m.hot.acc)}${td(m.lv,m.hot.lv)}${td(m.cp+m.cf?`${m.cp} pass${m.cf?' · '+m.cf+' fail':''}`:'–',m.hot.cf)}<td><span class="vd ${m.f?'bot':m.score>=3?'sus':'ok'}">${m.f==='red'?'🟥 Red card':m.f?'🤖 '+esc(WHY[m.f]||m.f):m.score>=3?'Suspicious':'Looks human'}</span></td></tr>`).join('')||'<tr><td colspan="9">No players yet.</td></tr>';
+ const bins=Array(10).fill(0);times.forEach(t=>bins[Math.min(9,Math.floor(t/2))]++);const mx=Math.max(1,...bins);
+ $('#hist').innerHTML=bins.map((b,i)=>`<div class="${i===0?'bot':''}" style="height:${b/mx*100}%" title="${i*2}–${i*2+2} seconds: ${b} guesses"></div>`).join('');
+ const qm={};G.flatMap(g=>g.qs).forEach(q=>{const m=qm[q.s]||(qm[q.s]={s:q.s,ok:0,n:0,ts:[]});m.ok+=q.ok;m.n+=q.n;m.ts.push(...(q.ts||[]))});
+ const Q_=Object.values(qm).filter(m=>m.n>=3);
+ $('#hard').innerHTML=Q_.slice().sort((a,b)=>a.ok/a.n-b.ok/b.n).slice(0,5).map(m=>`<div class="hq"><span>${esc(m.s)}</span><b>${Math.round(m.ok/m.n*100)}%</b><span class="tr"><i style="width:${m.ok/m.n*100}%"></i></span></div>`).join('')||'<p class="small">No tunes yet.</p>';
+ const fast=Q_.filter(m=>m.ts.length).map(m=>({...m,av:m.ts.reduce((a,b)=>a+b)/m.ts.length})).sort((a,b)=>a.av-b.av).slice(0,5);
+ $('#easy').innerHTML=fast.map(m=>`<div class="hq fast"><span>${esc(m.s)}</span><b>${r1(m.av)}s</b><span class="tr"><i style="width:${(1-m.av/LIM)*100}%"></i></span></div>`).join('')||'<p class="small">No tunes yet.</p>';
+ const cm={};allP.filter(p=>!p.f).forEach(p=>{const m=cm[p.n]||(cm[p.n]={n:p.n,g:0,w:0,b:0});m.g++;if(p.win)m.w++;m.b=Math.max(m.b,p.score)});
+ $('#tops').innerHTML=Object.values(cm).sort((a,b)=>b.w-a.w||b.b-a.b).slice(0,8).map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${m.g}</td><td class="n">${m.w}</td><td class="n">${fmt(m.b)}</td></tr>`).join('');
+ $('#revs').innerHTML=revs.map(x=>`<div class="li"><span><strong>${esc(x.p.n)}</strong> <small>· ${esc(WHY[x.p.f]||x.p.f)} · ${new Date(x.g.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</small></span><button class="sbtn" data-hclear="${x.gi},${x.pi}">Clear</button></div>`).join('')||'<p class="small">Nobody under review. Clean games!</p>';
+ $('#recent').innerHTML=G.slice(0,8).map(g=>{const w=g.players.find(p=>p.win),f=g.players.filter(p=>p.f).length;
+  return `<div class="li"><span><strong>${new Date(g.at).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</strong> <small>· ${g.n} players · ${g.qs.length} tunes${f?` · ${f} 🤖`:''}</small>${g.sample?'<span class="tag">sample</span>':''}</span><span>${w?`Winner <strong>${esc(w.n)}</strong> · ${fmt(w.score)}`:'No winner'}</span></div>`}).join('')||'<p class="small">Play a game and it shows up here.</p>';
+}
+function view(v){$('#main').dataset.v=v;$('#tH').setAttribute('aria-selected',v==='host');$('#tP').setAttribute('aria-selected',v==='phone')}
+function confetti(){
+ const c=$('#confetti'); if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const x=c.getContext('2d'); c.width=c.clientWidth; c.height=c.clientHeight;
+ const bits=Array.from({length:140},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,s:6+Math.random()*6,r:Math.random()*6,col:pick(['#ffc53d','#e8571a','#ff4f8b','#ffffff','#2f7cf6'])}));
+ let f=0;(function d(){if(!document.body.contains(c))return;x.clearRect(0,0,c.width,c.height);
+  bits.forEach(b=>{b.y+=b.v;b.x+=Math.sin((f+b.r*20)/20);b.r+=.05;if(b.y>c.height&&f<240)b.y=-10;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.fillStyle=b.col;x.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);x.restore()});
+  if(++f<420)requestAnimationFrame(d)})();
+}
+loadH(); reset();
+dz('track/'+REAL[0][2]).then(()=>{realOK=true;if(S.phase==='lobby'){pack='real';renderHost()}}).catch(()=>{});
+if(location.hash==='#dashboard')showDash(true);
+try{if(!localStorage.getItem('gtg-help-seen'))help(true)}catch(_){help(true)}
+}
+</script>
+</body>
+</html>
