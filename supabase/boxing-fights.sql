@@ -15,6 +15,9 @@ create table if not exists public.fights (
   net text,
   created_at timestamptz not null default now()
 );
+-- player ids for the ranked leaderboard (added in v2)
+alter table public.fights add column if not exists pid1 text check (char_length(pid1) <= 20);
+alter table public.fights add column if not exists pid2 text check (char_length(pid2) <= 20);
 create index if not exists fights_at_idx on public.fights (at desc);
 create index if not exists fights_net_idx on public.fights (net, created_at desc);
 alter table public.fights enable row level security;
