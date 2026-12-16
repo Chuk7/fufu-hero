@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Last One Standing · Who go remain?</title>
+<meta name="claude:search" content="A live knockout party game demo for phones: everyone answers true-or-false statements at the same time, a wrong answer or a missed timer knocks you out, and rounds get harder and faster until one champion is left out of 30. Host screen with a join code and a grid of players who drop out, beside a player phone with True and Lie buttons. Over 500 Nigerian-flavoured statements, never repeated for a group until all are used, party music, sound effects, red cards for cheaters, back-a-survivor mode after you are knocked out.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd9a8,#1b1236);--ink:light-dark(#3a1a12,#fff1e6);--panel:light-dark(#fff8ef,#2a1d4d);--line:light-dark(#3a1a1218,#ffffff18);--red:#e8571a;--green:#008751;--deep:#0a4a30;--pink:#ff4f8b;--sun:#ffc53d;--blue:#2f7cf6;--no:#c8321f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg) repeating-conic-gradient(from 0deg,#0000 0 25%,light-dark(#ffffff55,#ffffff08) 0 50%) 0 0/36px 36px;color:var(--ink);font:16px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+[hidden]{display:none!important}
+header{max-width:1240px;margin:0 auto;padding:14px 16px 6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(28px,6vw,40px);line-height:1.05;font-weight:700}
+h1 span{color:var(--red)}
+h1 small{display:block;font-size:14px;font-weight:600;opacity:.75}
+.hb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tg{min-height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font-weight:700;padding:0 14px;box-shadow:0 3px 0 #0002}
+.tg[aria-pressed=false]{opacity:.6}
+.demo{font-size:13px;opacity:.8;width:100%;max-width:1240px;margin:0 auto;padding:0 16px}
+.tabs{display:none;gap:6px;max-width:1240px;margin:8px auto 0;padding:0 16px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:14px;background:var(--panel);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #0002}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff;box-shadow:0 3px 0 #9e231a}
+main{max-width:1240px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.lbl{font-size:13px;font-weight:600;opacity:.75;margin:0 0 6px 6px}
+/* host */
+#host{background:var(--deep) radial-gradient(circle at 80% -10%,#18a06655,#0000 60%);color:#fff;border-radius:26px;padding:22px;min-height:640px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 0 #06301f;position:relative;overflow:hidden}
+#host.tense{background:#3b0d18 radial-gradient(circle at 80% -10%,#e8571a55,#0000 60%);box-shadow:0 8px 0 #250610}
+#host h2{margin:0;font-size:clamp(24px,3.6vw,40px);line-height:1.12;text-wrap:balance}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600}
+.pill{background:#ffffff1f;border-radius:999px;padding:5px 12px;font-size:14px}
+.pill.hot{background:var(--sun);color:#3a1a12}
+.btn{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;font-size:20px;padding:12px 30px;min-height:52px;box-shadow:0 5px 0 #9e231a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #9e231a}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.alt{background:#ffffff26;box-shadow:0 5px 0 #0003;font-size:16px;padding:10px 20px;min-height:44px}
+.btn.gold{background:var(--sun);color:#3a1a12;box-shadow:0 5px 0 #b8861a}
+.code{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:#ffffff14;border-radius:20px;padding:16px}
+.code b{display:block;font-size:clamp(40px,7vw,64px);letter-spacing:.06em;line-height:1;color:var(--sun)}
+.qr{width:110px;height:110px;background:#fff;border-radius:12px;padding:8px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rules div{background:#ffffff12;border-radius:16px;padding:10px 12px;font-size:14px}
+.rules b{display:block;font-size:22px}
+.fair{background:#ffffff10;border:2px dashed #ffffff30;border-radius:16px;padding:10px 14px;font-size:14px}
+.fair strong{color:var(--sun)}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;flex:none}
+/* survivors grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;align-content:start}
+.tile{position:relative;background:#ffffff14;border-radius:14px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;text-align:center;transition:opacity .4s,filter .4s,transform .3s}
+.grid.lobby .tile{animation:pop .35s ease-out backwards}
+.tile .av{width:36px;height:36px;font-size:14px}
+.tile span{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile.me{background:var(--sun);color:#3a1a12}
+.tile.in::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#7dffb5;box-shadow:0 0 0 3px #7dffb544}
+.tile.out{background:#ffffff08}.tile.out>.av,.tile.out>span:not(.x){opacity:.3;filter:grayscale(1)}
+.tile.me.out{background:#ffc53d55}
+.tile.out .x{display:grid}
+.tile.fall{animation:fall .9s ease-out}
+.tile.pick{outline:3px dashed var(--sun);outline-offset:2px}
+.tile .x{display:none;position:absolute;inset:0;place-items:center;font-size:30px}
+.tile .flag{position:absolute;top:2px;left:4px;font-size:14px}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+@keyframes fall{0%{transform:none;opacity:1;filter:none}20%{transform:translateX(-6px) rotate(-6deg)}40%{transform:translateX(6px) rotate(6deg)}60%{transform:translateX(-4px) rotate(-3deg);opacity:1;filter:none}100%{transform:none}}
+.stand{display:flex;align-items:baseline;gap:10px}
+.stand b{font-size:clamp(44px,7vw,72px);line-height:.9;color:var(--sun)}
+.timer{height:12px;border-radius:99px;background:#ffffff22;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--sun);border-radius:99px;width:100%}
+.stmt{background:#ffffff14;border-radius:22px;padding:18px 20px;flex:1}
+.qrow{flex-wrap:nowrap;gap:16px}
+.tf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tf div{border-radius:18px;padding:14px 16px;font-size:clamp(20px,2.6vw,28px);font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:opacity .3s,transform .3s}
+.tf .t{background:var(--green)}.tf .f{background:var(--no)}
+.tf .dim{opacity:.3;transform:scale(.97)}
+.tf .win{outline:4px solid #fff;transform:scale(1.02)}
+.tf small{font-size:16px;background:#0003;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.note{font-size:15px;opacity:.9;background:#00000026;border-radius:14px;padding:8px 12px}
+.fallen{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.fallen span{background:#ffffff1c;border-radius:999px;padding:2px 10px}
+.rev{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#00000033;border-radius:14px;padding:8px 12px;font-size:14px}
+.rev b{color:var(--sun)}
+.rv{display:inline-flex;align-items:center;gap:6px;background:#ffffff14;border-radius:999px;padding:3px 4px 3px 10px}
+.rv button{border:0;border-radius:999px;background:#ffffff26;color:#fff;font-size:13px;font-weight:700;min-height:30px;padding:0 10px}
+.rv button.red{background:var(--no)}
+.champ{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:6px}
+.champ .crown{font-size:56px;line-height:1;animation:bob 1.4s ease-in-out infinite}
+.champ .av{width:92px;height:92px;font-size:34px;border:4px solid var(--sun);box-shadow:0 0 0 8px #ffc53d33}
+.champ .nm{font-size:clamp(30px,5vw,48px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.ru{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ru div{display:flex;align-items:center;gap:10px;background:#ffffff14;border-radius:14px;padding:8px 12px;font-weight:600}
+.ru .pos{font-size:22px;font-weight:700;width:28px;text-align:center}
+.ru small{margin-left:auto;opacity:.8;white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:4px;height:70px;padding:0 2px}
+.spark div{flex:1;background:var(--sun);border-radius:4px 4px 0 0;min-height:3px;position:relative}
+.spark div span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:11px;opacity:.85}
+#confetti{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* phone */
+.phone{background:#151515;border-radius:44px;padding:12px;box-shadow:0 8px 0 #0004;position:sticky;top:12px}
+#ph{background:var(--panel);border-radius:34px;height:680px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.notch{height:26px;display:flex;justify-content:center;align-items:center}
+.notch i{width:90px;height:20px;background:#151515;border-radius:99px}
+.scr{flex:1;display:flex;flex-direction:column;gap:14px;padding:16px 18px 22px;text-align:center;-webkit-user-select:none;user-select:none;overflow-y:auto}
+.scr h3{margin:0;font-size:30px;line-height:1.05}
+.scr h3 em{font-style:normal;color:var(--red)}
+.scr p{margin:0}
+.mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;align-items:center}
+input{font:inherit;font-size:18px;width:100%;min-height:52px;border-radius:16px;border:2px solid light-dark(#3a1a1230,#fff3);background:light-dark(#fff,#1b1236);color:var(--ink);padding:10px 14px;text-align:center;-webkit-user-select:text;user-select:text}
+.cols{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.cols button{width:44px;height:44px;border-radius:50%;border:3px solid transparent}
+.cols button[aria-pressed=true]{border-color:var(--ink)}
+.pq{background:light-dark(#3a1a120d,#ffffff10);border-radius:20px;padding:16px 14px;font-size:21px;font-weight:600;line-height:1.25;text-wrap:balance}
+.pbtn{display:grid;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;flex:1}
+.pbtn button{border:0;border-radius:24px;color:#fff;font-weight:700;font-size:30px;display:flex;align-items:center;justify-content:center;gap:12px;box-shadow:0 6px 0 #0003}
+.pbtn button:active{transform:translateY(3px)}
+.pbtn .t{background:var(--green)}.pbtn .f{background:var(--no)}
+.ptimer{font-weight:700;font-size:15px;display:flex;justify-content:space-between}
+.res{border-radius:24px;padding:22px 16px;color:#fff;display:grid;gap:6px}
+.res b{font-size:44px;line-height:1}
+.res.ok{background:var(--green)}.res.no{background:var(--no)}.res.late{background:#6b5a75}.res.lucky{background:var(--blue)}
+.held{background:light-dark(#3a1a1212,#ffffff14);border:2px dashed light-dark(#3a1a1240,#fff4);border-radius:16px;padding:10px 12px;font-size:14px;text-align:start}
+.wait{font-size:56px;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-6deg)}}
+.small{font-size:13px;opacity:.75}
+.me-score{display:flex;justify-content:space-between;align-items:center;font-weight:600;background:light-dark(#3a1a1210,#ffffff12);border-radius:14px;padding:8px 12px}
+.me-score>span{display:flex;align-items:center;gap:8px}
+.backs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:190px;overflow-y:auto;padding:4px}
+.backs button{display:inline-flex;align-items:center;gap:6px;border:2px solid transparent;border-radius:999px;background:light-dark(#3a1a1210,#ffffff14);color:var(--ink);font-weight:600;padding:3px 10px 3px 3px;min-height:40px}
+.backs button[aria-pressed=true]{border-color:var(--red);background:light-dark(#e8571a22,#e8571a44)}
+.sbtn{border:0;border-radius:999px;background:var(--red);color:#fff;font-weight:700;min-height:44px;padding:0 18px}
+.chk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;flex:1;align-content:center}
+.chk button{border:0;border-radius:20px;background:light-dark(#3a1a1212,#ffffff14);font-size:44px;min-height:92px;box-shadow:0 4px 0 #0002}
+.chk button:active{transform:translateY(3px)}
+.hc{font-size:clamp(60px,10vw,110px);line-height:1;animation:bob 1.4s ease-in-out infinite}
+.tile.ok::after{content:"✓";position:absolute;top:2px;right:6px;color:#7dffb5;font-weight:700}
+.tile.bad::after{content:"✗";position:absolute;top:2px;right:6px;color:#ffb3a1;font-weight:700}
+/* explainer */
+#help{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
+.hbox{background:var(--panel);color:var(--ink);border-radius:26px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow-y:auto;padding:22px;box-shadow:0 10px 0 #0004}
+.hbox h2{margin:0 0 4px;font-size:clamp(28px,5vw,38px);line-height:1.05}
+.hbox h2 span{color:var(--red)}
+.hbox>p{margin:0 0 14px;opacity:.85}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;background:light-dark(#3a1a120c,#ffffff0d);border-radius:18px;padding:10px 12px}
+.steps .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:var(--deep)}
+.steps b{display:block;font-size:18px}
+.steps span{font-size:15px;opacity:.9}
+.mini{display:flex;gap:6px;margin-top:6px}
+.mini i{font-style:normal;font-weight:700;color:#fff;border-radius:10px;padding:3px 10px;font-size:14px}
+.hfair{margin:14px 0;background:light-dark(#e8571a14,#e8571a26);border:2px dashed var(--red);border-radius:16px;padding:10px 14px;font-size:15px}
+.hbox .btn{width:100%}
+.linkb{border:0;background:none;color:var(--red);font-weight:700;text-decoration:underline;min-height:44px}
+/* dashboard */
+#dash{max-width:1240px;margin:0 auto;padding:10px 16px 30px}
+#dash>h2{font-size:clamp(28px,4.4vw,44px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
+#dash>p{margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.dtile{background:var(--deep);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 5px 0 #06301f}
+.dtile b{display:block;font-size:36px;line-height:1.05;color:var(--sun)}
+.dtile span{font-size:14px;opacity:.85}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border-radius:20px;padding:16px 18px;box-shadow:0 5px 0 #0002}
+.card h3{margin:0 0 4px;font-size:20px}
+.card>p{margin:0 0 12px;font-size:14px;opacity:.8}
+.wide{grid-column:1/-1}
+.hist{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;align-items:end;height:170px;border-bottom:1px solid var(--line)}
+.hist div{background:var(--red);border-radius:4px 4px 0 0;min-height:2px}
+.hist div.bot{background:var(--pink)}
+.hx{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;font-size:13px;opacity:.75;text-align:center;margin-top:4px}
+.dnote{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px}
+.dnote i{width:14px;height:14px;border-radius:4px;background:var(--pink);flex:none}
+.hb2{display:grid;grid-template-columns:minmax(0,6em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.hb2 .tr{height:18px;background:var(--line);border-radius:4px;overflow:hidden}
+.hb2 .tr i{display:block;height:100%;background:var(--green);border-radius:0 4px 4px 0}
+.hb2 b{text-align:end}
+.hq{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.hq b{text-align:end;color:var(--red)}
+.hq .tr{grid-column:1/-1;height:6px;background:var(--line);border-radius:4px;overflow:hidden}
+.hq .tr i{display:block;height:100%;background:var(--red)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:start;padding:7px 6px;border-top:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;opacity:.75;font-weight:600;border-top:0}
+td.n,th.n{text-align:end;font-variant-numeric:tabular-nums}
+td.hot{background:light-dark(#ff4f8b26,#ff4f8b40);font-weight:700}
+.vd{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700}
+.vd.ok{background:light-dark(#00875122,#00875155)}.vd.sus{background:light-dark(#ffc53d55,#ffc53d44)}.vd.bot{background:var(--pink);color:#fff}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.li small{opacity:.75}
+.tag{font-size:12px;background:var(--line);border-radius:99px;padding:1px 8px;margin-left:6px}
+.sbtn.alt{background:var(--line);color:var(--ink)}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+/* roles: pick / host / phone / demo */
+#pick{max-width:1000px;margin:0 auto;padding:10px 16px 30px}
+#pick h2{font-size:clamp(30px,5vw,48px);line-height:1.05;margin:6px 0 6px}
+#pick>p{margin:0 0 18px;font-size:17px}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pk{background:var(--panel);border-radius:24px;padding:18px;box-shadow:0 6px 0 #0002;display:flex;flex-direction:column;gap:10px}
+.pk.hostc{background:var(--deep);color:#fff;box-shadow:0 6px 0 #06301f}
+.pk .big{font-size:44px;line-height:1}
+.pk h3{margin:0;font-size:24px}
+.pk p{margin:0;font-size:15px;opacity:.9;flex:1}
+.pk .btn{width:100%}
+.pk input{text-align:center;letter-spacing:.15em;font-size:24px;font-weight:700}
+.offl{margin-top:14px;font-size:14px;background:light-dark(#3a1a1212,#ffffff14);border-radius:12px;padding:8px 10px}
+.invite{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.invite a,.invite button{font-size:15px;min-height:44px}
+.link{font-size:15px;word-break:break-all;opacity:.9}
+.net{font-size:13px;opacity:.85}
+.net.bad{color:#ffb3a1;opacity:1}
+body.r-pick main,body.r-pick .tabs,body.r-pick .demo,body.r-pick footer,body.r-pick #dsh{display:none!important}
+body:not(.r-pick) #pick{display:none}
+body.r-host main{grid-template-columns:minmax(0,1fr)}
+body.r-host .pw,body.r-host .tabs,body.r-host .demo,body.r-host .lbl,body.r-host footer{display:none!important}
+body.r-host .hw{display:block!important}
+body.r-host #host{min-height:calc(100vh - 120px)}
+body.r-phone main{grid-template-columns:minmax(0,1fr);max-width:520px;padding:4px 8px 12px}
+body.r-phone .hw,body.r-phone .tabs,body.r-phone .demo,body.r-phone .lbl,body.r-phone footer,body.r-phone #dsh,body.r-phone .notch{display:none!important}
+body.r-phone .pw{display:block!important}
+body.r-phone .phone{background:none;padding:0;box-shadow:none;position:static;max-width:none}
+body.r-phone #ph{height:calc(100dvh - 86px);min-height:540px;border-radius:26px;box-shadow:0 6px 0 #0002}
+body.r-phone header{padding:10px 12px 4px}
+body.r-phone h1{font-size:26px}
+body.r-phone h1 small{display:none}
+@media(max-width:760px){.picks{grid-template-columns:minmax(0,1fr)}}
+footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:14px;opacity:.8}
+@media(max-width:900px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .tabs{display:flex}
+ main[data-v=host] .pw,main[data-v=phone] .hw{display:none}
+ .phone{max-width:380px;margin:0 auto;position:static}
+ #host{min-height:560px;padding:16px}
+ .lbl{display:none}
+}
+@media(max-width:520px){.code{grid-template-columns:minmax(0,1fr)}.qr{display:none}.rules,.ru{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}.tile .av{width:30px;height:30px}.tile{font-size:11px}.qrow{flex-wrap:wrap}.stmt{flex-basis:100%}.tf div{font-size:20px;padding:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Last One <span>Standing</span><small>Who go remain? · Abuj Connect edition</small></h1>
+ <div class="hb">
+  <button class="tg" id="mus" aria-pressed="true">Music on</button>
+  <button class="tg" id="fx" aria-pressed="true">Sounds on</button>
+  <button class="tg" id="hlp">How to play</button>
+  <button class="tg" id="dsh" style="background:var(--red);color:#fff;box-shadow:0 3px 0 #9e231a">Dashboard</button>
+ </div>
+</header>
+<p class="demo">Demo mode: you play on the phone against 29 pretend players. True or lie, one wrong answer and you're out. Two of the pretend players cheat. Open the Dashboard to see how they stand out.</p>
+<div class="tabs" role="tablist" id="tabs">
+ <button role="tab" id="tH" aria-selected="false">Host screen</button>
+ <button role="tab" id="tP" aria-selected="true">My phone</button>
+</div>
+<section id="pick">
+ <h2>One wrong answer and you're out.</h2>
+ <p>Everybody plays at the same time on their own phone. Rounds get harder and faster till only one person remains.</p>
+ <div class="picks">
+  <div class="pk hostc"><span class="big">📺</span><h3>Host a game</h3><p>Open this on a laptop or TV everybody can see. You get a code and a WhatsApp link to share.</p><button class="btn gold" id="pHost">Host a game</button></div>
+  <div class="pk"><span class="big">📱</span><h3>Join a game</h3><p>Got a code from the big screen? Enter it here.</p><input id="pCode" inputmode="numeric" maxlength="5" placeholder="Code" aria-label="Game code" autocomplete="off"><button class="btn" id="pJoin">Join</button></div>
+  <div class="pk"><span class="big">🎮</span><h3>Practice</h3><p>Play alone against 29 pretend players to learn the game.</p><button class="btn alt" id="pDemo" style="background:var(--line);color:var(--ink);box-shadow:0 5px 0 #0002">Practice</button></div>
+ </div>
+ <p class="offl" id="offl" hidden>Live games work on the website version. Here you can try Practice.</p>
+</section>
+<main id="main" data-v="phone">
+ <section class="hw"><p class="lbl">Host screen (admin's laptop or TV)</p><div id="host"></div></section>
+ <section class="pw"><p class="lbl">Player phone (what everyone else sees)</p><div class="phone"><div id="ph"><div class="notch"><i></i></div><div class="scr" id="scr"></div></div></div></section>
+</main>
+<section id="dash" hidden>
+ <h2>Dashboard</h2>
+ <p id="dsub"></p>
+ <div class="tiles" id="tiles"></div>
+ <div class="dgrid">
+  <div class="card wide"><h3>Bot radar</h3><p>Every player across all games, most suspicious first. Pink cells break a human pattern: average answer under 1.2 seconds, timing that barely changes (steadiness under 0.3s), never wrong over 8+ answers, leaving the screen 2+ times, or failing a human check.</p><div class="scroll"><table><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Answers</th><th class="n">Avg speed</th><th class="n">Steadiness</th><th class="n">Right</th><th class="n">Left screen</th><th class="n">Human checks</th><th>Verdict</th></tr></thead><tbody id="radar"></tbody></table></div></div>
+  <div class="card wide"><h3>How fast people answer</h3><p>Every answer from every game, by seconds taken. Hover a bar for the count.</p><div class="hist" id="hist"></div><div class="hx"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span><span>6s</span><span>7s</span><span>8s</span><span>9s</span></div><div class="dnote"><i></i>Under 1 second is too fast to read the statement. Those answers count towards a 🤖 Under review badge.</div></div>
+  <div class="card"><h3>Where people fall</h3><p>Average share of players still standing after each round.</p><div id="fall"></div></div>
+  <div class="card"><h3>Hardest statements</h3><p>Lowest share of right answers.</p><div id="hard"></div></div>
+  <div class="card"><h3>Champions</h3><p>Under review players can't be crowned, so they never show here.</p><table><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Wins</th><th class="n">Best round</th></tr></thead><tbody id="tops"></tbody></table></div>
+  <div class="card"><h3>🤖 Under review</h3><p>Held from the crown until you clear them.</p><div id="revs"></div></div>
+  <div class="card wide"><h3>Recent games</h3><div id="recent"></div></div>
+ </div>
+</section>
+<div id="help" role="dialog" aria-modal="true" aria-labelledby="hT" hidden><div class="hbox">
+ <h2 id="hT">How to play <span>Last One Standing</span></h2>
+ <p>One wrong answer and you're out. Na who remain go win.</p>
+ <ol class="steps">
+  <li><span class="ic">📱</span><div><b>Join from WhatsApp</b><span>Tap the link in the group, type your name and enter the code on the big screen.</span></div></li>
+  <li><span class="ic">🤔</span><div><b>True or lie?</b><span>Each round shows one statement. Tap your answer before the timer finishes.</span><div class="mini"><i style="background:var(--green)">✅ Na true</i><i style="background:var(--no)">❌ Na lie</i></div></div></li>
+  <li><span class="ic">💀</span><div><b>Wrong or too slow, you're out</b><span>If everybody gets it wrong, nobody goes out. Lucky you!</span></div></li>
+  <li><span class="ic">⚡</span><div><b>It gets harder and faster</b><span>The timer drops from 10 seconds to 6. Read well before you tap.</span></div></li>
+  <li><span class="ic">📸</span><div><b>Picture rounds</b><span>Between some rounds, tap the picture we name, like the football. Quick quick!</span></div></li>
+  <li><span class="ic">👑</span><div><b>Last one standing wins</b><span>Out early? Back a survivor and cheer them on till the end.</span></div></li>
+ </ol>
+ <div class="hfair"><strong>Play fair.</strong> No searching, no help, no tricks. The host can show a 🟥 red card, and cheats can't win.</div>
+ <button class="btn" id="hok">Oya, I understand!</button>
+</div></div>
+<footer id="foot">Demo only: the other players are simulated on this page. The real version runs from one WhatsApp link, everyone on their own phone.</footer>
+
+<script>
+{
+/* [level, statement, true?, note shown after reveal] */
+/*QBANK-START* generated by question-bank/src/inject.py, do not edit by hand */
+const QB=[["s95c7e3a162","Nigeria",1,"Abuja is the capital of Nigeria.",true,""],["s1196c61d63","Nigeria",1,"Lagos is the capital of Nigeria.",false,"Lagos was the capital until 1991. Now na Abuja."],["s03930fcf1a","Nigeria",1,"Nigeria has 36 states.",true,""],["s3cd473a2b7","Football",1,"A football team has 12 players on the pitch.",false,"Na 11 players per side."],["sa03bc03e55","Naija pop",1,"Davido's real first name is David.",true,"David Adeleke."],["sf735058c72","Nigeria",1,"The Nigerian flag is green, white, green.",true,""],["s484d2b6945","Naija pop",1,"\"Calm Down\" is a song by Rema.",true,""],["sac56879d17","Nigeria",1,"Nigeria got independence in 1960.",true,"1 October 1960."],["s0bfce64580","Nigeria",1,"100 kobo make one naira.",true,""],["sb9a2464e1d","Football",1,"The Super Eagles are Nigeria's women's football team.",false,"That one na the Super Falcons."],["s97ca83fee6","Naija life",1,"Suya is usually made from beef.",true,""],["s34d56e04c0","Naija pop",2,"Wizkid's real name is Ayodeji Balogun.",true,""],["sc364e9fd67","Football",2,"Nigeria won football gold at the 1996 Atlanta Olympics.",true,"Dream Team! Kanu, Okocha, Amokachi and co."],["s911b7f3c7a","Nigeria",2,"Chinua Achebe wrote \"Things Fall Apart\".",true,""],["s6ec8308361","World",2,"The River Niger is the longest river in Africa.",false,"Na the Nile be the longest."],["s7a9cb03d2f","Nigeria",2,"Warri is the capital of Delta State.",false,"Na Asaba be the capital. Warri no dey carry last sha."],["s73c600535b","Nigeria",2,"Port Harcourt is the capital of Rivers State.",true,""],["s775047ee58","Nigeria",2,"Enugu is known as the Coal City.",true,""],["s63a60e8316","Football",2,"Argentina won the 2022 World Cup.",true,"Messi finally carry am."],["sa5cad43dd6","Nigeria",2,"Kano is in South-West Nigeria.",false,"Kano dey North-West."],["s6eda8ad1ae","Naija pop",2,"Burna Boy won a Grammy for \"Twice as Tall\".",true,"Best Global Music Album, 2021."],["s7be244073b","Nigeria",2,"Wole Soyinka won the Nobel Prize in Literature.",true,"In 1986, first African to win am."],["s5004399e8a","Football",3,"Nigeria has won the Africa Cup of Nations four times.",false,"Three times: 1980, 1994 and 2013."],["se8ff6c528f","Football",3,"Ademola Lookman was CAF African Footballer of the Year for 2024.",true,""],["s94494595f4","Nigeria",3,"The Benin Bronzes come from Benin Republic.",false,"They come from the old Benin Kingdom, in today's Edo State, Nigeria."],["s5d7045c620","Football",3,"Jay-Jay Okocha's real first name is Augustine.",true,"Augustine Azuka Okocha."],["sb3933d2c67","Nigeria",3,"Nigeria's capital moved from Lagos to Abuja in 1991.",true,""],["s694254b2e7","Nigeria",3,"Zuma Rock is in Niger State.",true,"Near Madalla, close to the FCT border."],["sb83633e1bf","Nigeria",3,"Olumo Rock is in Abeokuta.",true,""],["s77bfca3637","Nigeria",3,"In 2024 Nigeria went back to its old anthem, \"Nigeria, We Hail Thee\".",true,""],["sbc2d7036cd","Nigeria",3,"Lake Chad touches four countries.",true,"Nigeria, Niger, Chad and Cameroon."],["s1f939aa400","Nigeria",3,"Chimamanda Adichie wrote \"Half of a Yellow Sun\".",true,""],["scd92aa25d5","Nigeria",4,"Nigeria has 774 local government areas.",true,""],["s12dcdbb463","Football",4,"Nigeria first played at the World Cup in 1990.",false,"Our first World Cup na USA 1994."],["sa20cb8dd93","Football",4,"Rashidi Yekini scored Nigeria's first ever World Cup goal.",true,"Against Bulgaria in 1994. That net celebration!"],["se5f1ef231c","Nigeria",4,"The Niger and Benue rivers meet at Lokoja.",true,""],["s10b415bb1d","Nigeria",4,"Nigeria's coat of arms has two eagles.",false,"Two horses and one red eagle."],["s8675f26ee3","Nigeria",4,"Nnamdi Azikiwe was Nigeria's first President.",true,"From 1963, when Nigeria became a republic."],["s3f65bb1bdd","Nigeria",4,"Ekiti State was carved out of Ondo State.",true,"In 1996."],["s4ed4096b2e","World",4,"Miriam Makeba, \"Mama Africa\", was Nigerian.",false,"She was South African."],["s548c98f544","Nigeria",4,"Kaduna was the capital of the old Northern Region.",true,""],["s0610817193","Football",1,"A normal football match lasts 90 minutes.",true,"Plus stoppage time, of course."],["sa1fa19bc83","Football",1,"A yellow card means the player is sent off.",false,"Yellow na warning. Red na comot."],["sc98f2e2713","Football",1,"Ghana's national team is called the Black Stars.",true,""],["sdb97902a3d","Football",1,"Cameroon's national team is called the Pharaohs.",false,"Cameroon na Indomitable Lions. Pharaohs na Egypt."],["s26063a613a","Football",1,"South Africa hosted the 2010 World Cup.",true,"First World Cup in Africa."],["sebc580e6fa","Football",1,"Lionel Messi has won more Ballon d'Or awards than anyone.",true,""],["s28c54ca460","Football",1,"Arsenal is nicknamed \"The Red Devils\".",false,"Na Manchester United be Red Devils. Arsenal na Gunners."],["sb15d533700","Football",1,"Liverpool play their home games at Anfield.",true,""],["s6b1bee8b98","Football",1,"Chelsea play their home games at Old Trafford.",false,"Na Stamford Bridge. Old Trafford na Man United own."],["sb5eaba8e12","Football",2,"Côte d'Ivoire beat Nigeria in the AFCON 2023 final.",true,"2-1 in Abidjan. E pain us."],["sb3215e51d6","Football",2,"Stephen Keshi coached Nigeria to win AFCON 2013.",true,"He also won it as a player in 1994."],["scd065f9c6e","Football",2,"Nigeria won AFCON 2013 in Ghana.",false,"Na South Africa."],["s772be8509f","Football",2,"Kanu played for Arsenal.",true,"1999 to 2004."],["seb3ec1aeb8","Football",2,"Victor Osimhen won Serie A with Napoli.",true,"2022-23, as top scorer."],["s5962b49fd2","Football",2,"Victor Boniface won the Bundesliga with Bayern Munich.",false,"Na Bayer Leverkusen, unbeaten in 2023-24."],["sa59a382e99","Football",2,"Real Madrid have won the most European Cup / Champions League titles.",true,""],["sc9be167dc0","Football",2,"Wayne Rooney is the Premier League's all-time top scorer.",false,"Na Alan Shearer, 260 goals."],["s090cec40e7","Football",2,"John Obi Mikel won the Champions League with Chelsea.",true,"2012."],["s348c6f985d","Football",2,"Enyimba FC is from Aba.",true,""],["sd545b7ef8e","Football",2,"Shooting Stars FC is from Enugu.",false,"3SC na Ibadan. Enugu get Rangers."],["s3b013a8eb6","Football",2,"Spain won Euro 2024.",true,""],["s2db60dd469","Football",2,"Kylian Mbappé plays for Belgium.",false,"Na France."],["s4d128fd7e5","Football",2,"Didier Drogba played for Côte d'Ivoire.",true,""],["s5ff8295341","Football",2,"George Weah became president of Liberia.",true,"From 2018 to 2024."],["s387909861e","Football",2,"Rodri won the 2024 Ballon d'Or.",true,""],["s1c11a1d8b8","Football",2,"Erling Haaland plays for Sweden.",false,"Na Norway."],["s71ace5ccb8","Football",2,"Liverpool won the 2024-25 Premier League.",true,""],["s8e9945c912","Football",2,"Real Madrid won the 2025 Champions League.",false,"Na PSG, 5-0 against Inter."],["s45f0b0d5c0","Football",3,"Morocco were the first African team to reach a World Cup semi-final.",true,"Qatar 2022."],["se8f67f6c69","Football",3,"Sunday Mba scored the winner in the AFCON 2013 final.",true,"1-0 against Burkina Faso."],["s545668d7ac","Football",3,"Nwankwo Kanu scored the winner in the 1996 Olympic final.",false,"Na Emmanuel Amunike, at the very end."],["sb9c29c4997","Football",3,"Nigeria beat Brazil in the 1996 Olympic semi-final.",true,"4-3, with Kanu's golden goal."],["sdc16e005f5","Football",3,"Kanu won the Champions League with Ajax.",true,"1995."],["sf9d9e759c6","Football",3,"Ademola Lookman scored a hat-trick in the 2024 Europa League final.",true,"For Atalanta against Leverkusen."],["s6bc0d28423","Football",3,"Nigeria's Golden Eaglets have won the U-17 World Cup three times.",false,"Five times: 1985, 1993, 2007, 2013, 2015."],["s5cfea8c1d6","Football",3,"Asisat Oshoala has won African Women's Footballer of the Year six times.",true,"A record."],["s4754849230","Football",3,"Enyimba have never won the CAF Champions League.",false,"They won am in 2003 and 2004."],["s1cc199d44e","Football",3,"The penalty spot is 11 metres from the goal line.",true,"12 yards."],["s6e0a49c8d0","Football",3,"Ousmane Dembélé won the 2025 Ballon d'Or.",true,""],["sd1a046fa1a","Football",3,"Spain won the 2023 Women's World Cup.",true,""],["s558502af44","Football",3,"Nigeria lost to Bulgaria in their first ever World Cup game.",false,"We beat Bulgaria 3-0 in 1994."],["s79446b5b0a","Football",4,"Nigeria beat Spain 3-2 at the 1998 World Cup.",true,"Sunday Oliseh's thunderbolt!"],["sf6e5036bf7","Football",4,"Kanu scored the winning goal in the 2008 FA Cup final for Portsmouth.",true,""],["sfefa5183c3","Football",4,"Clemens Westerhof coached Nigeria to Olympic gold in 1996.",false,"Na Jo Bonfrere. Westerhof took us to USA 94."],["s96ae510d3d","Football",4,"Vincent Enyeama captained the French club Lille.",true,""],["sf97a562ea7","Football",4,"Ahmed Musa scored twice against Argentina at the 2014 World Cup.",true,"We still lost 3-2."],["s2ddc2fd3da","Football",4,"Italy beat Nigeria on penalties at the 1994 World Cup.",false,"Na extra time, 2-1, Roberto Baggio."],["sfbae063aca","Football",4,"Nigeria won its first AFCON in 1980, as hosts.",true,"In Lagos."],["sdfe725c8e9","Football",4,"Rangers International FC is based in Calabar.",false,"Rangers na Enugu."],["s93d9b2003c","Naija pop",1,"Wizkid sang \"Essence\" featuring Tems.",true,""],["sdac1831f10","Naija pop",1,"\"Love Nwantiti\" is by Rema.",false,"Na CKay."],["sff337f0926","Naija pop",1,"Don Jazzy founded Mavin Records.",true,""],["sde10f488ef","Naija pop",1,"Burna Boy's album is called \"Made in Lagos\".",false,"\"Made in Lagos\" na Wizkid. Burna get \"African Giant\"."],["scb28b3885a","Naija pop",1,"2Face Idibia sang \"African Queen\".",true,"2004 classic."],["s1249fe5dea","Naija pop",1,"P-Square are twins.",true,"Peter and Paul Okoye."],["s525870c186","Naija pop",1,"Ebuka Obi-Uchendu hosts Big Brother Naija.",true,""],["s364acb7e5f","Naija pop",1,"Funke Akindele plays \"Aki\" in Aki and Pawpaw.",false,"Aki na Chinedu Ikedieze. Funke na Jenifa!"],["sc095f677e1","Naija pop",1,"Fela Kuti pioneered Afrobeat.",true,""],["se599675753","Naija pop",1,"Davido is called OBO.",true,"Omo Baba Olowo."],["s64cf6d932e","Naija pop",2,"Burna Boy's real name is Damini Ogulu.",true,""],["s0639d4fc7a","Naija pop",2,"Olamide owns the record label DMW.",false,"DMW na Davido own. Olamide get YBNL."],["s6309823675","Naija pop",2,"\"Ojuelegba\" is a song by Wizkid.",true,""],["s7f67e7459e","Naija pop",2,"\"Ye\" is a song by Davido.",false,"Na Burna Boy."],["sfb836687c5","Naija pop",2,"\"Fall\" is a song by Davido.",true,""],["sd3561190f7","Naija pop",2,"\"Peru\" is a song by Fireboy DML.",true,""],["s03fccbcd1a","Naija pop",2,"\"Kukere\" is a song by Wande Coal.",false,"Na Iyanya."],["s654d0b1e87","Naija pop",2,"\"Oliver Twist\" is a song by D'banj.",true,""],["s988b6bafa1","Naija pop",2,"King Sunny Adé is a Fuji musician.",false,"KSA na Jùjú music king."],["s693669f01b","Naija pop",2,"Mercy Eke won Big Brother Naija \"Pepper Dem\".",true,"2019, first female winner of the show."],["sa7117012c9","Naija pop",2,"Laycon won Big Brother Naija in 2021.",false,"Laycon won \"Lockdown\" in 2020. 2021 na Whitemoney."],["s487077e31c","Naija pop",2,"Phyna won Big Brother Naija \"Level Up\".",true,"2022."],["s41dc481d4d","Naija pop",2,"Funke Akindele made \"A Tribe Called Judah\".",true,""],["scac00c2f7a","Naija pop",2,"Asake's debut album is \"Mr. Money with the Vibe\".",true,"2022."],["se0293a3156","Naija pop",2,"\"Rush\" is a song by Tems.",false,"Na Ayra Starr."],["s960681eef1","Naija pop",2,"Simi is married to Adekunle Gold.",true,""],["s3e63cd587f","Naija pop",2,"Falz is the son of lawyer Femi Falana.",true,""],["sd635b33b8f","Naija pop",2,"\"Limpopo\" is a song by Flavour.",false,"Na Kcee."],["sd16b176374","Naija pop",2,"Burna Boy calls himself \"Odogwu\".",true,""],["sa1d5f90634","Naija pop",2,"\"Buga\" is a song by Kizz Daniel featuring Tekno.",true,""],["s64ca2a6b64","Naija pop",3,"Rema's real name is Divine Ikubor.",true,""],["se5bd33ef0a","Naija pop",3,"Tems co-wrote Rihanna's \"Lift Me Up\".",true,"For Black Panther: Wakanda Forever."],["sacf740aa18","Naija pop",3,"Burna Boy won the first Grammy for Best African Music Performance.",false,"Na Tyla, for \"Water\", in 2024."],["sd4990c44b2","Naija pop",3,"Wizkid's debut album was \"Superstar\".",true,"2011."],["s9c479383c1","Naija pop",3,"\"Living in Bondage\" (1992) helped start Nollywood's home video boom.",true,""],["sc66d1ded1b","Naija pop",3,"Kunle Afolayan directed \"The Wedding Party\".",false,"Na Kemi Adetiba."],["s92f5239f69","Naija pop",3,"Genevieve Nnaji directed \"Lionheart\".",true,"2018."],["s73bbe826b7","Naija pop",3,"Burna Boy's \"Last Last\" samples Toni Braxton.",true,"\"He Wasn't Man Enough\"."],["s28913cff88","Naija pop",3,"Sikiru Ayinde Barrister was a Jùjú musician.",false,"Na Fuji he create."],["s245b99d20c","Naija pop",3,"Before going solo, 2Face was in Plantashun Boiz.",true,""],["se23aed31ea","Naija pop",3,"Kellyrae won Big Brother Naija in 2024.",true,""],["sc39f74959e","Naija pop",3,"Efe won Big Brother Naija in 2018.",false,"Efe won 2017. 2018 na Miracle."],["s10f36a0721","Naija pop",3,"\"Calm Down\" was the first African-led song to pass a billion Spotify streams.",true,"In 2023, with the Selena Gomez remix."],["sd3844ab850","Naija pop",4,"Tems won a Grammy for featuring on Future's \"Wait for U\".",true,"2023, alongside Drake."],["s667932a995","Naija pop",4,"Basketmouth's real name is Bright Okpocha.",true,""],["s40cb9da650","Naija pop",4,"Wizkid's 2024 album is called \"Timeless\".",false,"\"Timeless\" na Davido (2023). Wizkid get \"Morayo\"."],["s3e160225d8","Naija pop",4,"Ilebaye won Big Brother Naija All Stars.",true,"2023."],["sdcfc769f64","Naija pop",4,"D'banj and Don Jazzy founded Mo'Hits Records together.",true,""],["s8dddaf78c5","Naija pop",4,"Burna Boy's \"Twice as Tall\" came out before \"African Giant\".",false,"\"African Giant\" 2019, \"Twice as Tall\" 2020."],["s6fe68cc129","Naija pop",4,"Falz remade Childish Gambino's song as \"This Is Nigeria\".",true,""],["s42c823437d","Naija life",1,"Moi moi is made from beans.",true,""],["s1775add552","Naija life",1,"Garri is made from yam.",false,"Na cassava."],["sf75eb35dfe","Naija life",1,"Dodo is fried plantain.",true,""],["s7423daa949","Naija life",1,"Zobo is made from hibiscus leaves.",true,""],["sade0f2da9c","Naija life",1,"Akara is made from rice.",false,"Na beans."],["s603c632463","Naija life",1,"\"Japa\" means to leave the country.",true,""],["s087d387f27","Naija life",1,"\"Abeg\" means please.",true,""],["s6bec0549c2","Naija life",1,"A danfo is a motorcycle taxi.",false,"Danfo na yellow bus. Okada na motorcycle."],["s062379d343","Naija life",1,"A keke is a tricycle.",true,""],["s2ad57d7e3d","Naija life",1,"Egusi is made from melon seeds.",true,""],["se7f3b04be9","Naija life",1,"A gele is a type of shoe.",false,"Gele na head tie."],["s98fa5e42e6","Naija life",2,"Ogbono comes from bush mango seeds.",true,""],["sf90f39edbf","Naija life",2,"Tuwo shinkafa is made from yam.",false,"Na rice."],["sc15f3d385a","Naija life",2,"Ewedu soup is made from jute leaves.",true,""],["s0b883fd667","Naija life",2,"Edikang Ikong is an Efik and Ibibio soup.",true,""],["s96c0a3351d","Naija life",2,"Nkwobi is made from chicken.",false,"Na cow foot."],["s5e127bbd2a","Naija life",2,"Abacha is made from cassava.",true,""],["s96e1be6f3a","Naija life",2,"\"Daalu\" means thank you in Igbo.",true,""],["s630c9e39d0","Naija life",2,"\"Sannu\" means goodbye in Hausa.",false,"Sannu na greeting, like hello."],["sb199bc9609","Naija life",2,"\"E kaabo\" means welcome in Yoruba.",true,""],["sca6b2badda","Naija life",2,"The Argungu Fishing Festival is in Kebbi State.",true,""],["s9bf5b6f987","Naija life",2,"The Eyo Festival is in Ibadan.",false,"Na Lagos."],["s6999e948dc","Naija life",2,"The Ooni is the traditional ruler of Ile-Ife.",true,""],["s68b08a4754","Naija life",2,"The Alaafin is the traditional ruler of Benin.",false,"Alaafin na Oyo. Benin get the Oba."],["s1fc3088530","Naija life",2,"The Sultan of Sokoto is a Muslim spiritual leader for Nigeria.",true,""],["sbc7a36d459","Naija life",2,"Suya spice is called yaji.",true,""],["s43f89aee37","Naija life",2,"Gbegiri soup is made from okra.",false,"Na beans."],["s2801e503b9","Naija life",2,"Computer Village is in Ikeja.",true,""],["sc86c17419e","Naija life",3,"Ofada rice is named after a town in Ogun State.",true,""],["s6206031b68","Naija life",3,"Iru and dawadawa are the same locust bean seasoning.",true,"Iru na the Yoruba name, dawadawa na Hausa."],["s7c7d8cc176","Naija life",3,"Ofe Nsala is a Yoruba soup.",false,"Na Igbo white soup."],["s0d260d36e1","Naija life",3,"The Ojude Oba festival happens in Ijebu-Ode.",true,""],["scbe4afb31c","Naija life",3,"The udu is a Yoruba talking drum.",false,"Udu na Igbo clay pot drum. Talking drum na gangan."],["s641e7d4533","Naija life",3,"Kurmi Market in Kano is over 500 years old.",true,"One of Africa's oldest markets."],["s81eb64afda","Naija life",3,"Yaba is nicknamed \"Yabacon Valley\".",true,"For all the tech startups."],["s761900f02a","Naija life",3,"Ariaria Market is in Onitsha.",false,"Ariaria na Aba. Onitsha get Main Market."],["s92cecc1d60","Naija life",4,"The Igue Festival is celebrated in Benin City.",true,""],["sc65f856fc1","Naija life",4,"Ayo is a traditional Yoruba board game with seeds.",true,""],["s4314670954","Naija life",4,"Ugu is the leaf of the bitter leaf plant.",false,"Ugu na fluted pumpkin."],["s896c2d42a8","Naija life",4,"Fura da nono is millet balls served with fermented milk.",true,""],["s604625e36f","Nigeria",1,"Nigeria has 40 states.",false,"36 states plus the FCT."],["s9add221fc1","Nigeria",1,"Lagos is Nigeria's most populous city.",true,""],["s16dba33e2d","Nigeria",1,"Third Mainland Bridge is in Lagos.",true,""],["s03f175992d","Nigeria",1,"Nigeria's flag has a star in the middle.",false,"Na plain green-white-green."],["s621afa29b8","Nigeria",1,"Benin Republic shares a border with Nigeria.",true,"To the west."],["sb9162b822b","Nigeria",2,"Abubakar Tafawa Balewa was Nigeria's first Prime Minister.",true,""],["s752cc1665c","Nigeria",2,"Nigeria became a republic in 1960.",false,"Independence 1960, republic 1963."],["sdf91a01a4d","Nigeria",2,"Northern and Southern Nigeria were joined in 1914.",true,"By Lord Lugard."],["s5bf3efeb71","Nigeria",2,"The Nigerian Civil War ended in 1970.",true,""],["s04a292ace6","Nigeria",2,"Democracy Day in Nigeria is on 1 October.",false,"1 October na Independence Day. Democracy Day na 12 June."],["seeb05dcc94","Nigeria",2,"Lagos is Nigeria's smallest state by land area.",true,""],["sea0dd575e8","Nigeria",2,"Yankari National Park is in Plateau State.",false,"Na Bauchi State."],["sb428ac58eb","Nigeria",2,"The Calabar Carnival happens in Cross River State.",true,""],["s938f954b36","Nigeria",2,"The University of Ibadan is Nigeria's oldest university.",true,"Founded 1948."],["s073adfe7da","Nigeria",2,"Ahmadu Bello University is in Kano.",false,"Na Zaria."],["s53e3b1237e","Nigeria",2,"Bola Tinubu became President in May 2023.",true,""],["s6ced58535c","Nigeria",2,"Ngozi Okonjo-Iweala heads the World Trade Organization.",true,""],["s87b8254d6f","Nigeria",2,"Nigeria has 5 geopolitical zones.",false,"Six zones."],["sce2e00ce57","Nigeria",3,"Niger is Nigeria's largest state by land area.",true,""],["sf7392abf24","Nigeria",3,"Chappal Waddi, Nigeria's highest mountain, is in Plateau State.",false,"Na Taraba State."],["sa1ef984ca4","Nigeria",3,"Flora Shaw suggested the name \"Nigeria\".",true,"She later married Lord Lugard."],["s08aaf0720d","Nigeria",3,"Taiwo Akinkunmi designed the Nigerian flag.",true,"As a student in London."],["s9479b308d6","Nigeria",3,"The naira replaced the pound in 1960.",false,"Na 1973."],["s85ce5a52b0","Nigeria",3,"Enugu was the capital of the old Eastern Region.",true,""],["s8bdc96903b","Nigeria",3,"Ibadan was the capital of the old Northern Region.",false,"Ibadan na Western Region. North na Kaduna."],["s101fe1d244","Nigeria",3,"The Osun-Osogbo Sacred Grove is a UNESCO World Heritage Site.",true,""],["s1c6e4bc16a","Nigeria",3,"Obudu Mountain Resort is in Cross River State.",true,""],["sc87cf8a632","Nigeria",3,"The Kainji Dam is on the River Benue.",false,"Na River Niger."],["sd9d4a1b3cb","Nigeria",3,"Funmilayo Ransome-Kuti was the mother of Fela.",true,""],["s449a14c408","Nigeria",4,"Nigeria's motto is \"Unity and Faith, Peace and Progress\".",true,""],["sdcf15c1fc3","Nigeria",4,"\"Arise, O Compatriots\" was Nigeria's first national anthem.",false,"\"Nigeria, We Hail Thee\" came first, 1960 to 1978."],["s7fb15c97ba","Nigeria",4,"Sukur Cultural Landscape in Adamawa is a UNESCO World Heritage Site.",true,""],["sd3d6eec356","Nigeria",4,"WNTV in Ibadan was the first TV station in Africa.",true,"1959."],["sc6aa49784b","Nigeria",4,"NigeriaSat-1 was launched in 2013.",false,"Na 2003."],["sff8b097bf4","Nigeria",4,"Odumegwu Ojukwu declared Biafra in 1967.",true,""],["s65b260fad7","Nigeria",4,"Lord Lugard designed the Nigerian flag.",false,"Na Taiwo Akinkunmi."],["s27d9cd67a9","World",1,"The Pacific is the largest ocean.",true,""],["s81aff6fd0e","World",1,"Mount Kilimanjaro is the tallest mountain in the world.",false,"Na Everest. Kilimanjaro na Africa's tallest."],["s1956eac494","World",1,"There are seven continents.",true,""],["sc743e00bdf","World",1,"Nelson Mandela was president of South Africa.",true,"1994 to 1999."],["s1f10ff4001","World",1,"The Eiffel Tower is in London.",false,"Na Paris."],["s4bb8ea026a","World",1,"Usain Bolt is from Jamaica.",true,""],["s9d9698cee6","World",1,"Nigeria is the most populous country in Africa.",true,""],["s5ecfcdf72b","World",2,"India has the most people in the world.",true,"It passed China in 2023."],["s5dfff40606","World",2,"Egypt is the largest country in Africa by area.",false,"Na Algeria."],["s704d5c4167","World",2,"Victoria Falls lies between Zambia and Zimbabwe.",true,""],["sa4c01fab83","World",2,"Kilimanjaro is in Kenya.",false,"Na Tanzania."],["sc19301f594","World",2,"Neil Armstrong was the first person to walk on the Moon.",true,"1969."],["s2f3d528d5a","World",2,"Brazilians mainly speak Spanish.",false,"Na Portuguese."],["s83e0445dcd","World",2,"Ghana gained independence in 1957.",true,""],["s9cff41f92c","World",2,"The African Union's headquarters is in Addis Ababa.",true,""],["s9fd55ea1f4","World",2,"ECOWAS has its headquarters in Accra.",false,"Na Abuja."],["s9f48e9afd7","World",2,"Ellen Johnson Sirleaf was Africa's first elected female head of state.",true,"Liberia, 2006."],["sbe43429bff","World",2,"Paris hosted the 2024 Olympics.",true,""],["s02e97ffab1","World",2,"Michelangelo painted the Mona Lisa.",false,"Na Leonardo da Vinci."],["sbaf1c9fba9","World",2,"Meta owns WhatsApp and Instagram.",true,""],["s703b855918","World",3,"Sudan has more pyramids than Egypt.",true,"Over 200 of them!"],["s87d323bfcb","World",3,"Liberia was colonised by Britain.",false,"Liberia was founded by freed slaves from the US and never colonised."],["sf9f5e9c4de","World",3,"The UN Security Council has 15 members.",true,"5 permanent, 10 elected."],["se9b765aae9","World",3,"Hakeem Olajuwon, born in Lagos, was NBA MVP in 1994.",true,""],["sc8ee0edc6e","World",3,"Tobi Amusan set the 100m hurdles world record in 2022.",true,"12.12 seconds."],["s8696d719da","World",3,"Los Angeles hosted the 2024 Olympics.",false,"LA na 2028. 2024 na Paris."],["sa07390f5f8","World",3,"Israel Adesanya was born in Lagos.",true,""],["secb5a2af70","World",4,"Tim Berners-Lee invented the World Wide Web.",true,""],["s769cd19fd5","World",4,"Ethiopia was colonised by Britain for 50 years.",false,"Ethiopia was never colonised, only briefly occupied by Italy."],["s70bc96332b","World",4,"Kwame Nkrumah was Ghana's first president.",true,""],["s2530e99422","World",4,"The Statue of Liberty was a gift from the UK.",false,"Na France gift am."],["sfaea544258","Science",1,"Mars is called the Red Planet.",true,""],["s0fb42f2c27","Science",1,"The Sun goes round the Earth.",false,"Na Earth dey go round the Sun."],["s09f186b6af","Science",1,"Water is made of hydrogen and oxygen.",true,"H2O."],["sf8fa7d08d3","Science",1,"Mosquitoes spread malaria.",true,""],["s9588d7652c","Science",1,"A spider has six legs.",false,"Spider get eight. Insects get six."],["sd3b870e1da","Science",1,"The cheetah is the fastest land animal.",true,""],["s45ba218917","Science",1,"The elephant is the largest animal on Earth.",false,"Na the blue whale."],["s618f644732","Science",1,"Plants make food by photosynthesis.",true,""],["s6002869723","Science",2,"An adult human has 206 bones.",true,""],["sd80889ff6c","Science",2,"The human heart has two chambers.",false,"Four chambers."],["s3c1a7bd784","Science",2,"Jupiter is the largest planet in our solar system.",true,""],["saafb5c17c1","Science",2,"The chemical symbol for gold is Ag.",false,"Ag na silver. Gold na Au."],["sf40a924dd3","Science",2,"Skin is the largest organ in the human body.",true,""],["s1ed416abd5","Science",2,"Tsetse flies spread sleeping sickness.",true,""],["scefe26d80f","Science",2,"Pluto is still counted as the ninth planet.",false,"Since 2006 na dwarf planet."],["s9af12a39d2","Science",2,"Water boils at 100°C at sea level.",true,""],["s462a634658","Science",2,"Diamond is softer than gold.",false,"Diamond na the hardest natural substance."],["s06cc328a26","Science",2,"Alexander Fleming discovered penicillin.",true,"1928."],["s3116f95eb2","Science",3,"The smallest bone in the body is in the ear.",true,"The stapes."],["s8bcea62c59","Science",3,"Oxygen is the most common gas in the air.",false,"Na nitrogen, about 78%."],["sf096b618e9","Science",3,"The femur is the longest bone in the body.",true,""],["see228aac87","Science",3,"Mercury is the hottest planet.",false,"Na Venus, because of its thick clouds."],["s1f6c4a7fdd","Science",3,"O negative blood is the universal donor type.",true,""],["sebd504bee4","Science",3,"Light from the Sun takes about 8 minutes to reach Earth.",true,""],["s2cbc9a64d1","Science",3,"A light year is a measure of time.",false,"Na distance."],["sd0d03cdd83","Science",4,"Venus spins in the opposite direction to most planets.",true,""],["sd4174e14cb","Science",4,"Octopuses have three hearts.",true,""],["s6a1b9fe5b6","Science",4,"Bats are blind.",false,"Bats can see. Many also use echoes to find their way."],["s0e924c7918","Science",4,"Honey can last for thousands of years without going bad.",true,""],["s4eb9ec0f99","Science",4,"Lightning never strikes the same place twice.",false,"E fit strike the same place many times."],["s09794639cb","Nigeria",3,"Umuahia is the capital of Abia State.",true,""],["sb305a2ea3b","Nigeria",3,"Owerri is the capital of Abia State.",false,"Na Umuahia. Owerri na Imo State capital."],["s9e1fa9f55f","Nigeria",3,"Yola is the capital of Adamawa State.",true,""],["sc500f4e0d6","Nigeria",3,"Maiduguri is the capital of Adamawa State.",false,"Na Yola. Maiduguri na Borno State capital."],["s7e5efa15f2","Nigeria",2,"Uyo is the capital of Akwa Ibom State.",true,""],["se4523c9f26","Nigeria",2,"Port Harcourt is the capital of Akwa Ibom State.",false,"Na Uyo. Port Harcourt na Rivers State capital."],["sc43b670f33","Nigeria",3,"Awka is the capital of Anambra State.",true,""],["s5d07fd97dc","Nigeria",3,"Umuahia is the capital of Anambra State.",false,"Na Awka. Umuahia na Abia State capital."],["s1a090b8e47","Nigeria",3,"Yenagoa is the capital of Bayelsa State.",true,""],["sff7e297875","Nigeria",3,"Uyo is the capital of Bayelsa State.",false,"Na Yenagoa. Uyo na Akwa Ibom State capital."],["sf274f8991d","Nigeria",3,"Makurdi is the capital of Benue State.",true,""],["sdac50f9385","Nigeria",3,"Ilorin is the capital of Benue State.",false,"Na Makurdi. Ilorin na Kwara State capital."],["s11d6de35d4","Nigeria",2,"Maiduguri is the capital of Borno State.",true,""],["s4735292445","Nigeria",2,"Yola is the capital of Borno State.",false,"Na Maiduguri. Yola na Adamawa State capital."],["se2bb2ac995","Nigeria",2,"Calabar is the capital of Cross River State.",true,""],["sdfef9da7e8","Nigeria",2,"Yenagoa is the capital of Cross River State.",false,"Na Calabar. Yenagoa na Bayelsa State capital."],["s494ca24790","Nigeria",2,"Asaba is the capital of Delta State.",true,""],["s65f86f33b5","Nigeria",2,"Port Harcourt is the capital of Delta State.",false,"Na Asaba. Port Harcourt na Rivers State capital."],["sbaffcb0548","Nigeria",3,"Abakaliki is the capital of Ebonyi State.",true,""],["s64f7e3bcfc","Nigeria",3,"Umuahia is the capital of Ebonyi State.",false,"Na Abakaliki. Umuahia na Abia State capital."],["s2ed736154d","Nigeria",2,"Benin City is the capital of Edo State.",true,""],["sab42109a98","Nigeria",2,"Asaba is the capital of Edo State.",false,"Na Benin City. Asaba na Delta State capital."],["s998a317a0f","Nigeria",3,"Ado-Ekiti is the capital of Ekiti State.",true,""],["sa2899267fc","Nigeria",3,"Abeokuta is the capital of Ekiti State.",false,"Na Ado-Ekiti. Abeokuta na Ogun State capital."],["s2fc6cd8d15","Nigeria",2,"Owerri is the capital of Imo State.",true,""],["s8915f66894","Nigeria",2,"Umuahia is the capital of Imo State.",false,"Na Owerri. Umuahia na Abia State capital."],["s35d83eb3f8","Nigeria",4,"Dutse is the capital of Jigawa State.",true,""],["s6ff0e63a69","Nigeria",4,"Gusau is the capital of Jigawa State.",false,"Na Dutse. Gusau na Zamfara State capital."],["sfcbfe3dc62","Nigeria",3,"Birnin Kebbi is the capital of Kebbi State.",true,""],["sc21f5156e3","Nigeria",3,"Dutse is the capital of Kebbi State.",false,"Na Birnin Kebbi. Dutse na Jigawa State capital."],["sfc8ab7f6b6","Nigeria",3,"Lokoja is the capital of Kogi State.",true,""],["saab8c93603","Nigeria",3,"Minna is the capital of Kogi State.",false,"Na Lokoja. Minna na Niger State capital."],["sadfba988e4","Nigeria",2,"Ilorin is the capital of Kwara State.",true,""],["s9720fc20f9","Nigeria",2,"Makurdi is the capital of Kwara State.",false,"Na Ilorin. Makurdi na Benue State capital."],["s6145deb695","Nigeria",3,"Ikeja is the capital of Lagos State.",true,""],["s7db1115417","Nigeria",3,"Ado-Ekiti is the capital of Lagos State.",false,"Na Ikeja. Ado-Ekiti na Ekiti State capital."],["sd503ceadd7","Nigeria",4,"Lafia is the capital of Nasarawa State.",true,""],["s871a67f640","Nigeria",4,"Jos is the capital of Nasarawa State.",false,"Na Lafia. Jos na Plateau State capital."],["s7c32c8fdc1","Nigeria",3,"Minna is the capital of Niger State.",true,""],["s0c6a908330","Nigeria",3,"Lafia is the capital of Niger State.",false,"Na Minna. Lafia na Nasarawa State capital."],["s33a8a08db7","Nigeria",2,"Abeokuta is the capital of Ogun State.",true,""],["s523baada04","Nigeria",2,"Ikeja is the capital of Ogun State.",false,"Na Abeokuta. Ikeja na Lagos State capital."],["s04aa6fa0dd","Nigeria",3,"Akure is the capital of Ondo State.",true,""],["s7cee77511b","Nigeria",3,"Ado-Ekiti is the capital of Ondo State.",false,"Na Akure. Ado-Ekiti na Ekiti State capital."],["sb2c3c2765f","Nigeria",3,"Osogbo is the capital of Osun State.",true,""],["s6707f7488a","Nigeria",3,"Ado-Ekiti is the capital of Osun State.",false,"Na Osogbo. Ado-Ekiti na Ekiti State capital."],["sf4b4945d86","Nigeria",2,"Ibadan is the capital of Oyo State.",true,""],["s7d1c874aed","Nigeria",2,"Ado-Ekiti is the capital of Oyo State.",false,"Na Ibadan. Ado-Ekiti na Ekiti State capital."],["s13e9135097","Nigeria",2,"Jos is the capital of Plateau State.",true,""],["sc54941ad34","Nigeria",2,"Minna is the capital of Plateau State.",false,"Na Jos. Minna na Niger State capital."],["sa2c806ac20","Nigeria",2,"Asaba is the capital of Rivers State.",false,"Na Port Harcourt. Asaba na Delta State capital."],["sd65c648b6c","Nigeria",4,"Jalingo is the capital of Taraba State.",true,""],["s2d1fcd14d7","Nigeria",4,"Maiduguri is the capital of Taraba State.",false,"Na Jalingo. Maiduguri na Borno State capital."],["s95dd589be4","Nigeria",4,"Damaturu is the capital of Yobe State.",true,""],["s4100d84a1f","Nigeria",4,"Yola is the capital of Yobe State.",false,"Na Damaturu. Yola na Adamawa State capital."],["scd7848eec6","Nigeria",4,"Gusau is the capital of Zamfara State.",true,""],["s4d01da4335","Nigeria",4,"Dutse is the capital of Zamfara State.",false,"Na Gusau. Dutse na Jigawa State capital."],["s80b760448f","Nigeria",3,"Lagos State's slogan is \"Centre of Excellence\".",true,""],["s22943aa281","Nigeria",3,"Oyo State's slogan is \"Centre of Excellence\".",false,"That one na Lagos. Oyo na \"Pace Setter State\"."],["sa4b1c43292","Nigeria",3,"Kano State's slogan is \"Centre of Commerce\".",true,""],["sbbe95c3103","Nigeria",3,"Benue State's slogan is \"Centre of Commerce\".",false,"That one na Kano. Benue na \"Food Basket of the Nation\"."],["s6030528bb5","Nigeria",3,"Plateau State's slogan is \"Home of Peace and Tourism\".",true,""],["s981830d933","Nigeria",3,"Rivers State's slogan is \"Home of Peace and Tourism\".",false,"That one na Plateau. Rivers na \"Treasure Base of the Nation\"."],["s7b29d69c5f","Nigeria",3,"Benue State's slogan is \"Food Basket of the Nation\".",true,""],["sb9eaa9738d","Nigeria",3,"Kano State's slogan is \"Food Basket of the Nation\".",false,"That one na Benue. Kano na \"Centre of Commerce\"."],["sc940e8b208","Nigeria",3,"Enugu State's slogan is \"Coal City State\".",true,""],["s162d6fee6d","Nigeria",3,"Ogun State's slogan is \"Coal City State\".",false,"That one na Enugu. Ogun na \"Gateway State\"."],["se7ca2bb60a","Nigeria",3,"Kwara State's slogan is \"State of Harmony\".",true,""],["se8f2467ca3","Nigeria",3,"Kogi State's slogan is \"State of Harmony\".",false,"That one na Kwara. Kogi na \"Confluence State\"."],["s71041447f3","Nigeria",3,"Delta State's slogan is \"The Big Heart\".",true,""],["se86e92f200","Nigeria",3,"Ekiti State's slogan is \"The Big Heart\".",false,"That one na Delta. Ekiti na \"Fountain of Knowledge\"."],["se28c2ae350","Nigeria",3,"Rivers State's slogan is \"Treasure Base of the Nation\".",true,""],["sea490234c0","Nigeria",3,"Edo State's slogan is \"Treasure Base of the Nation\".",false,"That one na Rivers. Edo na \"Heartbeat of the Nation\"."],["s12531ab469","Nigeria",3,"Ogun State's slogan is \"Gateway State\".",true,""],["s806d4849bb","Nigeria",3,"Niger State's slogan is \"Gateway State\".",false,"That one na Ogun. Niger na \"Power State\"."],["s39580f5075","Nigeria",3,"Oyo State's slogan is \"Pace Setter State\".",true,""],["s41d2f8fded","Nigeria",3,"Niger State's slogan is \"Pace Setter State\".",false,"That one na Oyo. Niger na \"Power State\"."],["sf38c05b692","Nigeria",3,"Anambra State's slogan is \"Light of the Nation\".",true,""],["seed47a5795","Nigeria",3,"Rivers State's slogan is \"Light of the Nation\".",false,"That one na Anambra. Rivers na \"Treasure Base of the Nation\"."],["sd7e0dc95dc","Nigeria",3,"Akwa Ibom State's slogan is \"Land of Promise\".",true,""],["s1315500b46","Nigeria",3,"Ekiti State's slogan is \"Land of Promise\".",false,"That one na Akwa Ibom. Ekiti na \"Fountain of Knowledge\"."],["s30f64e97b1","Nigeria",3,"Cross River State's slogan is \"The People's Paradise\".",true,""],["s4c93bd6115","Nigeria",3,"Bauchi State's slogan is \"The People's Paradise\".",false,"That one na Cross River. Bauchi na \"Pearl of Tourism\"."],["s7f857c1348","Nigeria",3,"Abia State's slogan is \"God's Own State\".",true,""],["sce97667234","Nigeria",3,"Ebonyi State's slogan is \"God's Own State\".",false,"That one na Abia. Ebonyi na \"Salt of the Nation\"."],["s6f7db9279c","Nigeria",3,"Ekiti State's slogan is \"Fountain of Knowledge\".",true,""],["sd276f77890","Nigeria",3,"Ogun State's slogan is \"Fountain of Knowledge\".",false,"That one na Ekiti. Ogun na \"Gateway State\"."],["sf383dd2666","Nigeria",3,"Osun State's slogan is \"State of the Living Spring\".",true,""],["s46c79f6046","Nigeria",3,"Ebonyi State's slogan is \"State of the Living Spring\".",false,"That one na Osun. Ebonyi na \"Salt of the Nation\"."],["s493315ceea","Nigeria",3,"Ondo State's slogan is \"Sunshine State\".",true,""],["s32bb4083f5","Nigeria",3,"Niger State's slogan is \"Sunshine State\".",false,"That one na Ondo. Niger na \"Power State\"."],["sdf59f20ef0","Nigeria",3,"Edo State's slogan is \"Heartbeat of the Nation\".",true,""],["sd4cbc56176","Nigeria",3,"Osun State's slogan is \"Heartbeat of the Nation\".",false,"That one na Edo. Osun na \"State of the Living Spring\"."],["sdffe76cdf2","Nigeria",3,"Niger State's slogan is \"Power State\".",true,""],["s94420ffd7e","Nigeria",3,"Sokoto State's slogan is \"Power State\".",false,"That one na Niger. Sokoto na \"Seat of the Caliphate\"."],["sb2e35bc672","Nigeria",3,"Kogi State's slogan is \"Confluence State\".",true,""],["s30396cd390","Nigeria",3,"Akwa Ibom State's slogan is \"Confluence State\".",false,"That one na Kogi. Akwa Ibom na \"Land of Promise\"."],["s965c887e21","Nigeria",3,"Ebonyi State's slogan is \"Salt of the Nation\".",true,""],["s54f27d0789","Nigeria",3,"Edo State's slogan is \"Salt of the Nation\".",false,"That one na Ebonyi. Edo na \"Heartbeat of the Nation\"."],["see365f6bdd","Nigeria",3,"Sokoto State's slogan is \"Seat of the Caliphate\".",true,""],["s83783586a7","Nigeria",3,"Kano State's slogan is \"Seat of the Caliphate\".",false,"That one na Sokoto. Kano na \"Centre of Commerce\"."],["s26162ce961","Nigeria",3,"Bauchi State's slogan is \"Pearl of Tourism\".",true,""],["s652b47a1f0","Nigeria",3,"Enugu State's slogan is \"Pearl of Tourism\".",false,"That one na Bauchi. Enugu na \"Coal City State\"."],["sc711d2c5ce","Nigeria",3,"Taraba State's slogan is \"Nature's Gift to the Nation\".",true,""],["sed0a0d2918","Nigeria",3,"Enugu State's slogan is \"Nature's Gift to the Nation\".",false,"That one na Taraba. Enugu na \"Coal City State\"."],["sbacec1fde6","World",2,"Accra is the capital of Ghana.",true,""],["s57c75780f3","World",2,"Kigali is the capital of Ghana.",false,"Na Accra. Kigali na Rwanda own."],["s63e208d9e3","World",2,"Nairobi is the capital of Kenya.",true,""],["sd1d98ef833","World",2,"Tunis is the capital of Kenya.",false,"Na Nairobi. Tunis na Tunisia own."],["s77bad787a7","World",2,"Cairo is the capital of Egypt.",true,""],["s2183bc879f","World",2,"Niamey is the capital of Egypt.",false,"Na Cairo. Niamey na Niger own."],["s2fb252742d","World",3,"Rabat is the capital of Morocco.",true,""],["sefdd2c6ae7","World",3,"Casablanca is the capital of Morocco.",false,"Na Rabat. Casablanca na just the big city."],["s95be573ce8","World",3,"Addis Ababa is the capital of Ethiopia.",true,""],["sacfee6edb8","World",3,"Mogadishu is the capital of Ethiopia.",false,"Na Addis Ababa. Mogadishu na Somalia own."],["s6149d2a804","World",3,"Dakar is the capital of Senegal.",true,""],["s98e7a782d5","World",3,"Kampala is the capital of Senegal.",false,"Na Dakar. Kampala na Uganda own."],["s0990715af3","World",3,"Yaoundé is the capital of Cameroon.",true,""],["sf365e4ddc1","World",3,"Douala is the capital of Cameroon.",false,"Na Yaoundé. Douala na just the big city."],["s3ef657c41d","World",3,"Lomé is the capital of Togo.",true,""],["s361e139e45","World",3,"Conakry is the capital of Togo.",false,"Na Lomé. Conakry na Guinea own."],["s6f0a440525","World",3,"Niamey is the capital of Niger.",true,""],["s0397dee3b8","World",3,"Khartoum is the capital of Niger.",false,"Na Niamey. Khartoum na Sudan own."],["s889284f459","World",3,"N'Djamena is the capital of Chad.",true,""],["s3cdffc7799","World",3,"Lusaka is the capital of Chad.",false,"Na N'Djamena. Lusaka na Zambia own."],["s4ef9321af9","World",3,"Bamako is the capital of Mali.",true,""],["s9a5a8bc92d","World",3,"Antananarivo is the capital of Mali.",false,"Na Bamako. Antananarivo na Madagascar own."],["s24997792b6","World",4,"Ouagadougou is the capital of Burkina Faso.",true,""],["s5b660e5709","World",4,"Asmara is the capital of Burkina Faso.",false,"Na Ouagadougou. Asmara na Eritrea own."],["s4ea7c5b68e","World",3,"Monrovia is the capital of Liberia.",true,""],["s22085a5a02","World",3,"Maputo is the capital of Liberia.",false,"Na Monrovia. Maputo na Mozambique own."],["sde7e961430","World",3,"Freetown is the capital of Sierra Leone.",true,""],["s610bcf71ab","World",3,"Kigali is the capital of Sierra Leone.",false,"Na Freetown. Kigali na Rwanda own."],["s520bc1e563","World",3,"Banjul is the capital of The Gambia.",true,""],["sd1175d0673","World",3,"Conakry is the capital of The Gambia.",false,"Na Banjul. Conakry na Guinea own."],["sce19a5977b","World",3,"Kampala is the capital of Uganda.",true,""],["sbe51407c6c","World",3,"Banjul is the capital of Uganda.",false,"Na Kampala. Banjul na The Gambia own."],["sd1b4c3a5e9","World",3,"Kigali is the capital of Rwanda.",true,""],["s6e487c24f9","World",3,"Mogadishu is the capital of Rwanda.",false,"Na Kigali. Mogadishu na Somalia own."],["s88afab088b","World",3,"Harare is the capital of Zimbabwe.",true,""],["sbc4a118b14","World",3,"Kigali is the capital of Zimbabwe.",false,"Na Harare. Kigali na Rwanda own."],["s1e9b208a8f","World",3,"Lusaka is the capital of Zambia.",true,""],["s7ded1cd15e","World",3,"Libreville is the capital of Zambia.",false,"Na Lusaka. Libreville na Gabon own."],["s52fe2f15bc","World",3,"Luanda is the capital of Angola.",true,""],["scd4dcf3108","World",3,"Freetown is the capital of Angola.",false,"Na Luanda. Freetown na Sierra Leone own."],["sa0a0057723","World",3,"Kinshasa is the capital of DR Congo.",true,""],["saa3ba067d1","World",3,"Luanda is the capital of DR Congo.",false,"Na Kinshasa. Luanda na Angola own."],["sa27cbf8498","World",3,"Algiers is the capital of Algeria.",true,""],["seac4d40d34","World",3,"Accra is the capital of Algeria.",false,"Na Algiers. Accra na Ghana own."],["s94283369ea","World",3,"Tunis is the capital of Tunisia.",true,""],["sad3df77bd4","World",3,"Algiers is the capital of Tunisia.",false,"Na Tunis. Algiers na Algeria own."],["s571cbfa450","World",3,"Tripoli is the capital of Libya.",true,""],["sfbd0eaf80a","World",3,"Ouagadougou is the capital of Libya.",false,"Na Tripoli. Ouagadougou na Burkina Faso own."],["se9fa91d49a","World",3,"Khartoum is the capital of Sudan.",true,""],["s9a84972f9a","World",3,"Accra is the capital of Sudan.",false,"Na Khartoum. Accra na Ghana own."],["sd3c1f5553c","World",4,"Mogadishu is the capital of Somalia.",true,""],["seb03c322f2","World",4,"Lilongwe is the capital of Somalia.",false,"Na Mogadishu. Lilongwe na Malawi own."],["s8657c0b065","World",4,"Gaborone is the capital of Botswana.",true,""],["sf36521cc18","World",4,"Monrovia is the capital of Botswana.",false,"Na Gaborone. Monrovia na Liberia own."],["se94629c789","World",4,"Windhoek is the capital of Namibia.",true,""],["sed29492bd3","World",4,"Banjul is the capital of Namibia.",false,"Na Windhoek. Banjul na The Gambia own."],["s09082b5cd7","World",4,"Maputo is the capital of Mozambique.",true,""],["sd0d7a3d630","World",4,"Yaoundé is the capital of Mozambique.",false,"Na Maputo. Yaoundé na Cameroon own."],["sa1c22ce087","World",4,"Antananarivo is the capital of Madagascar.",true,""],["s4145d9a9c6","World",4,"Conakry is the capital of Madagascar.",false,"Na Antananarivo. Conakry na Guinea own."],["s596fa070d3","World",4,"Lilongwe is the capital of Malawi.",true,""],["s9048252c51","World",4,"Lusaka is the capital of Malawi.",false,"Na Lilongwe. Lusaka na Zambia own."],["s45aeb8bd99","World",4,"Conakry is the capital of Guinea.",true,""],["s9751697959","World",4,"Kinshasa is the capital of Guinea.",false,"Na Conakry. Kinshasa na DR Congo own."],["sa93a85a87a","World",4,"Libreville is the capital of Gabon.",true,""],["s85beb71cd1","World",4,"Cairo is the capital of Gabon.",false,"Na Libreville. Cairo na Egypt own."],["scf9411bfa3","World",4,"Asmara is the capital of Eritrea.",true,""],["s35b62a6adf","World",4,"Luanda is the capital of Eritrea.",false,"Na Asmara. Luanda na Angola own."],["s8b47c0cdfe","World",2,"London is the capital of the United Kingdom.",true,""],["s2d8975b4dd","World",2,"Brasília is the capital of the United Kingdom.",false,"Na London. Brasília na Brazil own."],["sf4f232e261","World",2,"Paris is the capital of France.",true,""],["sfe017af84d","World",2,"Buenos Aires is the capital of France.",false,"Na Paris. Buenos Aires na Argentina own."],["sba36f04f2f","World",2,"Washington, D.C. is the capital of the USA.",true,""],["s5c32198d8e","World",2,"New York is the capital of the USA.",false,"Na Washington, D.C.. New York na just the big city."],["s5fddd57578","World",3,"Ottawa is the capital of Canada.",true,""],["s58d3b9a182","World",3,"Toronto is the capital of Canada.",false,"Na Ottawa. Toronto na just the big city."],["se9d310b089","World",4,"Canberra is the capital of Australia.",true,""],["s535e78dcb8","World",4,"Sydney is the capital of Australia.",false,"Na Canberra. Sydney na just the big city."],["s65cc518674","World",3,"Brasília is the capital of Brazil.",true,""],["s5ecda6b92a","World",3,"Rio de Janeiro is the capital of Brazil.",false,"Na Brasília. Rio de Janeiro na just the big city."],["s2b7dc65bee","World",2,"Tokyo is the capital of Japan.",true,""],["s633e006fb2","World",2,"Seoul is the capital of Japan.",false,"Na Tokyo. Seoul na South Korea own."],["sb497ada83a","World",2,"Beijing is the capital of China.",true,""],["s0af7ef0be9","World",2,"Madrid is the capital of China.",false,"Na Beijing. Madrid na Spain own."],["saa6ab93e1c","World",3,"New Delhi is the capital of India.",true,""],["s3efaffe4dd","World",3,"Mumbai is the capital of India.",false,"Na New Delhi. Mumbai na just the big city."],["sc88cc329e7","World",2,"Berlin is the capital of Germany.",true,""],["s48eebb0b7e","World",2,"Ankara is the capital of Germany.",false,"Na Berlin. Ankara na Turkey own."],["s7e7b1fe912","World",2,"Rome is the capital of Italy.",true,""],["sd46dd517d9","World",2,"Riyadh is the capital of Italy.",false,"Na Rome. Riyadh na Saudi Arabia own."],["s71e4b06932","World",2,"Madrid is the capital of Spain.",true,""],["sa33f3a5ba9","World",2,"Berlin is the capital of Spain.",false,"Na Madrid. Berlin na Germany own."],["s8dbf5139e6","World",2,"Moscow is the capital of Russia.",true,""],["s32af2e4748","World",2,"Madrid is the capital of Russia.",false,"Na Moscow. Madrid na Spain own."],["se19c972e3c","World",4,"Ankara is the capital of Turkey.",true,""],["s10861d2d1e","World",4,"Istanbul is the capital of Turkey.",false,"Na Ankara. Istanbul na just the big city."],["s1fab54b57c","World",3,"Riyadh is the capital of Saudi Arabia.",true,""],["s551fc12546","World",3,"Beijing is the capital of Saudi Arabia.",false,"Na Riyadh. Beijing na China own."],["s6cd9bbe9a0","World",4,"Abu Dhabi is the capital of the UAE.",true,""],["s69bf502b48","World",4,"Dubai is the capital of the UAE.",false,"Na Abu Dhabi. Dubai na just the big city."],["s9cd67cf011","World",3,"Buenos Aires is the capital of Argentina.",true,""],["s638766559b","World",3,"Bern is the capital of Argentina.",false,"Na Buenos Aires. Bern na Switzerland own."],["s3ef9a63b78","World",2,"Mexico City is the capital of Mexico.",true,""],["sc581491776","World",2,"Rome is the capital of Mexico.",false,"Na Mexico City. Rome na Italy own."],["se54fea54f0","World",3,"Lisbon is the capital of Portugal.",true,""],["sd48ef18737","World",3,"Brasília is the capital of Portugal.",false,"Na Lisbon. Brasília na Brazil own."],["saf0a4671f9","World",3,"Amsterdam is the capital of the Netherlands.",true,""],["s9da12f6eb0","World",3,"London is the capital of the Netherlands.",false,"Na Amsterdam. London na United Kingdom own."],["sc5af75127b","World",3,"Seoul is the capital of South Korea.",true,""],["s29efc49f40","World",3,"London is the capital of South Korea.",false,"Na Seoul. London na United Kingdom own."],["sd5425f7b46","World",3,"Kingston is the capital of Jamaica.",true,""],["sd2d9bca581","World",3,"Riyadh is the capital of Jamaica.",false,"Na Kingston. Riyadh na Saudi Arabia own."],["sc9a5e45f23","World",4,"Bern is the capital of Switzerland.",true,""],["sef4e944330","World",4,"Zurich is the capital of Switzerland.",false,"Na Bern. Zurich na just the big city."],["sddd4c4e8e9","World",2,"The currency of Ghana is the cedi.",true,""],["s4657c0f861","World",2,"The currency of Ghana is the ruble.",false,"Na the Cedi."],["s074d13b6d5","World",3,"The currency of Kenya is the shilling.",true,""],["scd8ec35023","World",3,"The currency of Kenya is the pound.",false,"Na the Shilling."],["sb018b9d5b4","World",2,"The currency of South Africa is the rand.",true,""],["sa62d4ea0a1","World",2,"The currency of South Africa is the franc.",false,"Na the Rand."],["s6454b24424","World",2,"The currency of the United Kingdom is the pound.",true,""],["s347c17724a","World",2,"The currency of the United Kingdom is the riyal.",false,"Na the Pound."],["s42b73bb805","World",2,"The currency of the USA is the dollar.",true,""],["s6f8aebac3c","World",2,"The currency of the USA is the yuan.",false,"Na the Dollar."],["s871271e7ac","World",2,"The currency of Japan is the yen.",true,""],["sb016cde4ce","World",2,"The currency of Japan is the pula.",false,"Na the Yen."],["s71708b891b","World",3,"The currency of China is the yuan.",true,""],["s4f0b0f6b63","World",3,"The currency of China is the riyal.",false,"Na the Yuan."],["sc024081463","World",3,"The currency of India is the rupee.",true,""],["sfff4613c5b","World",3,"The currency of India is the ruble.",false,"Na the Rupee."],["se4f95fb4ca","World",4,"The currency of Egypt is the pound.",true,""],["se7132fffb8","World",4,"The currency of Egypt is the yuan.",false,"Na the Pound."],["s349a9a5fac","World",4,"The currency of Morocco is the dirham.",true,""],["s5d94d0dc27","World",4,"The currency of Morocco is the pula.",false,"Na the Dirham."],["s30974d24ac","World",3,"The currency of Saudi Arabia is the riyal.",true,""],["s16b6e43b31","World",3,"The currency of Saudi Arabia is the ruble.",false,"Na the Riyal."],["sf4bbe32b37","World",3,"The currency of Russia is the ruble.",true,""],["sed6db980ae","World",3,"The currency of Russia is the real.",false,"Na the Ruble."],["sd5d8d63543","World",4,"The currency of Brazil is the real.",true,""],["sb5300f4179","World",4,"The currency of Brazil is the rand.",false,"Na the Real."],["s7a930d5dc2","World",4,"The currency of The Gambia is the dalasi.",true,""],["sbf862d6928","World",4,"The currency of The Gambia is the yen.",false,"Na the Dalasi."],["s0993fc53f9","World",4,"The currency of Botswana is the pula.",true,""],["s0749bbf74e","World",4,"The currency of Botswana is the rupee.",false,"Na the Pula."],["s2ba6d000c1","World",4,"The currency of Zambia is the kwacha.",true,""],["s5e6058ebd9","World",4,"The currency of Zambia is the leone.",false,"Na the Kwacha."],["s21096c6d55","World",4,"The currency of Ethiopia is the birr.",true,""],["s5728c3c4da","World",4,"The currency of Ethiopia is the pula.",false,"Na the Birr."],["s3aa5a05572","World",3,"The currency of Sierra Leone is the leone.",true,""],["sfcf681b516","World",3,"The currency of Sierra Leone is the ruble.",false,"Na the Leone."],["s1b17116890","World",3,"The currency of Mexico is the peso.",true,""],["s69c268549b","World",3,"The currency of Mexico is the real.",false,"Na the Peso."],["s4d2b838b38","World",3,"The currency of Switzerland is the franc.",true,""],["s6effc375ef","World",3,"The currency of Switzerland is the real.",false,"Na the Franc."],["sbc97516644","World",4,"The currency of Turkey is the lira.",true,""],["s9a74b013b4","World",4,"The currency of Turkey is the riyal.",false,"Na the Lira."],["sd063ce534b","World",3,"The currency of Senegal is the CFA franc.",true,""],["s0e1d922723","World",3,"The currency of Senegal is the dollar.",false,"Na the CFA franc."],["s2a2c0fa58c","World",2,"The currency of France is the euro.",true,""],["s71e05d5447","World",2,"The currency of France is the pound.",false,"Na the Euro."],["sd9d16a8e1c","World",2,"The currency of Germany is the euro.",true,""],["s2b84dea684","World",2,"The currency of Germany is the dirham.",false,"Na the Euro."]];
+/* Q row: [level, statement, true?, note, id, category] */
+const Q=QB.map(x=>[x[2],x[3],x[4],x[5],x[0],x[1]]);
+function QPick(o){
+ const KEY='qbank-seen:'+o.game+':'+(o.group||'default');
+ const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(_){return {}}};
+ const save=m=>{try{localStorage.setItem(KEY,JSON.stringify(m))}catch(_){}};
+ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+ // interleave by category: pick a random category each time, then its next question
+ function mix(list){
+  const by={};list.forEach(x=>(by[o.cat(x)]=by[o.cat(x)]||[]).push(x));
+  const cats=Object.keys(by),out=[];
+  while(cats.length){const i=Math.floor(Math.random()*cats.length),c=cats[i];out.push(by[c].shift());if(!by[c].length)cats.splice(i,1)}
+  return out;
+ }
+ function order(filter){
+  const m=load(),pool=o.items.filter(filter||(()=>true));
+  const fresh=mix(shuffle(pool.filter(x=>!m[o.id(x)])));
+  const old=pool.filter(x=>m[o.id(x)]).sort((a,b)=>m[o.id(a)]-m[o.id(b)]);
+  return fresh.concat(old);
+ }
+ return{
+  order,                                        // full ordered list (unseen first)
+  take:(n,filter)=>order(filter).slice(0,n),
+  seen(list){const m=load(),t=Date.now();list.forEach(x=>m[o.id(x)]=t);save(m)},
+  left:filter=>{const m=load();return o.items.filter(filter||(()=>true)).filter(x=>!m[o.id(x)]).length},
+  reset(){save({})}
+ };
+}
+const PK=QPick({game:'tf',group:'abuj-connect',items:Q,id:x=>x[4],cat:x=>x[5]});
+/*QBANK-END*/
+const BOTS=['Emeka','Tolu','Chi-Chi','Big Seyi','Aisha','Uche FC','Kemi','Ngozi','Ifeanyi','Bisi','Musa','Funmi','Obinna','Zainab','Tunde','Amaka','Segun','Halima','Nnamdi','Yemi','Kelechi','Bola','Ada','Femi','Hauwa','Chidi','Lola'];
+const CHEATS=[['SharpSharp99','fast'],['Oga Google','away']];
+const COLS=['#e8571a','#2f7cf6','#d9a10b','#1f9d63','#ff4f8b','#8a4fff','#00a3a3','#b5651d'];
+const MAXR=15, AUTO=7;
+const OK=['You still dey!','Correct! You survive!','Sharp! Next one.','E no catch you!'],NO=['Chai! You don comot.','Wahala! You\'re out.','Ah-ahn! E don finish.'],LATE=['You sleep? Time don go!','Timer don catch you!'];
+const WHY={fast:'Answers faster than anyone can read',away:'Left the game mid-round, then got it right',clock:'Answers like clockwork',robot:'Playing from a robot browser',check:'Failed the human check',spot:'Taps the exact same spot every time',perfect:'Never wrong, always the same speed'};
+const CHECKS=[3,7,11], PICS=[['⚽','football'],['🌶️','pepper'],['🥁','drum'],['🍌','banana'],['🐐','goat'],['🚌','bus'],['🍗','chicken'],['📻','radio'],['🌴','palm tree']];
+const HK='los-history-v1'; let H=[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const ini=n=>n.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?';
+const av=p=>`<span class="av" style="background:${p.col}">${esc(ini(p.name))}</span>`;
+const lim=r=>Math.max(6,10-Math.floor((r-1)/3));   // 10s, then faster every 3 rounds, down to 6s
+const lvl=r=>Math.min(4,1+Math.floor((r-1)/3));
+let S, me=null, myCol=COLS[0], joinTimer, tick, autoT, botTimers=[], lastSec=0;
+const QS=new URLSearchParams(location.search);
+const LOCALNET=QS.get('net')==='local';
+const IN_ART=!LOCALNET&&(/claude|anthropic/i.test(location.hostname)||location.protocol==='file:');
+let ROLE=QS.has('host')?'host':QS.has('join')?'phone':QS.has('practice')?'demo':'pick';
+const SUPA={url:'https://ccevlktzmwvtibsoymwh.supabase.co',key:'sb_publishable_WI2VxA6GTNmwzsOtvnjcog_Gx1r1DgC'};
+const MAXP=60;
+// name/colour remembered on the device; player id + game code per tab (survives a reload, so you rejoin as yourself)
+const ST=(()=>{let o={},t={};try{o=JSON.parse(localStorage.getItem('los-me'))||{}}catch(_){}try{t=JSON.parse(sessionStorage.getItem('los-tab'))||{}}catch(_){}
+ return{name:o.name||'',col:o.col||'',id:t.id||('p'+Math.random().toString(36).slice(2,10)),code:t.code||''}})();
+const saveST=()=>{try{localStorage.setItem('los-me',JSON.stringify({name:ST.name,col:ST.col}));sessionStorage.setItem('los-tab',JSON.stringify({id:ST.id,code:ST.code}))}catch(_){}};
+const NET={T:null,code:'',ok:false,keys:null,pub:'',seq:0,last:0,hkey:null,hk:''};
+const genCode=()=>String(10000+Math.floor(Math.random()*90000));
+const cleanName=x=>String(x||'').replace(/[^\p{L}\p{N} _.'-]/gu,'').trim().slice(0,14);
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('load'));document.head.appendChild(s)})}
+async function transport(code){
+ const tag='los-'+code;
+ if(LOCALNET){const bc=new BroadcastChannel(tag);const T={send(m){bc.postMessage(m)},on:null,leave(){bc.close()}};bc.onmessage=e=>T.on&&T.on(e.data);return T}
+ if(IN_ART)throw new Error('Live games work on the website version.');
+ if(!window.supabase)await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js');
+ const sb=window.supabase.createClient(SUPA.url,SUPA.key,{realtime:{params:{eventsPerSecond:20}}});
+ const ch=sb.channel(tag,{config:{broadcast:{self:false,ack:false}}});
+ const T={send(m){ch.send({type:'broadcast',event:'m',payload:m})},on:null,leave(){try{sb.removeChannel(ch)}catch(_){}}};
+ ch.on('broadcast',{event:'m'},({payload})=>T.on&&T.on(payload));
+ await new Promise((ok,no)=>{const to=setTimeout(()=>no(new Error('Could not reach the game server. Check your data and try again.')),15000);
+  ch.subscribe(st=>{if(st==='SUBSCRIBED'){clearTimeout(to);ok()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){clearTimeout(to);no(new Error('Could not reach the game server.'))}})});
+ return T;
+}
+// answers travel encrypted to the host's key, so nobody on the channel can copy them
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))), ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hostKeys(){try{NET.keys=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);NET.pub=b64(await crypto.subtle.exportKey('spki',NET.keys.publicKey))}catch(_){NET.keys=null;NET.pub=''}}
+async function seal(o){const j=JSON.stringify(o);if(!NET.pub)return{p:j};try{if(NET.hk!==NET.pub){NET.hkey=await crypto.subtle.importKey('spki',ub64(NET.pub),{name:'RSA-OAEP',hash:'SHA-256'},false,['encrypt']);NET.hk=NET.pub}return{d:b64(await crypto.subtle.encrypt({name:'RSA-OAEP'},NET.hkey,new TextEncoder().encode(j)))}}catch(_){return{p:j}}}
+async function unseal(m){try{if(m.d&&NET.keys)return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'RSA-OAEP'},NET.keys.privateKey,ub64(m.d))));if(m.p&&!NET.keys)return JSON.parse(m.p)}catch(_){}return null}
+const byId=id=>S.players.find(p=>p.id===id);
+
+/* ================= sound ================= */
+let ac=null, NB, musicG, sfx, musicOn=true, sfxOn=true, mode=null, schedT=null, nextT=0, stepN=0;
+function A(){
+ if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(_){return null}
+  const m=ac.createGain();m.connect(ac.destination);
+  const comp=ac.createDynamicsCompressor();comp.connect(m);
+  musicG=ac.createGain();musicG.gain.value=.32;musicG.connect(comp);
+  sfx=ac.createGain();sfx.gain.value=.9;sfx.connect(comp);
+  NB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ }
+ if(ac.state==='suspended')ac.resume().catch(()=>{});
+ return ac;
+}
+function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(type,f,t,dur,v,dest,f2,a=.005){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);env(g,t,a,v,dur);o.connect(g).connect(dest);o.start(t);o.stop(t+a+dur+.05)}
+function nz(t,dur,v,dest,ft='highpass',ff=6000,q=1,ff2){const s=ac.createBufferSource();s.buffer=NB;s.loop=true;const f=ac.createBiquadFilter();f.type=ft;f.frequency.setValueAtTime(ff,t);if(ff2)f.frequency.exponentialRampToValueAtTime(ff2,t+dur);f.Q.value=q;const g=ac.createGain();env(g,t,.005,v,dur);s.connect(f).connect(g).connect(dest);s.start(t,Math.random());s.stop(t+dur+.05)}
+function tromb(f,t,d,vib){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(f*1.04,t);o.frequency.exponentialRampToValueAtTime(f,t+.07);
+ if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=6;lg.gain.value=f*.035;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.1)}
+ lp.type='lowpass';lp.frequency.setValueAtTime(350,t);lp.frequency.linearRampToValueAtTime(1500,t+.08);lp.frequency.linearRampToValueAtTime(500,t+d);env(g,t,.03,.3,d);o.connect(lp).connect(g).connect(sfx);o.start(t);o.stop(t+d+.1)}
+function whistle(t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(1800,t);o.frequency.linearRampToValueAtTime(2700,t+.15);o.frequency.linearRampToValueAtTime(2000,t+.4);env(g,t,.02,.07*v,.4);o.connect(g).connect(sfx);o.start(t);o.stop(t+.5)}
+function ref(t,n=1){for(let k=0;k<n;k++){const o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();o.frequency.value=2900;l.frequency.value=38;lg.gain.value=180;l.connect(lg).connect(o.frequency);const s=t+k*.32,d=k===n-1?.6:.22;env(g,s,.01,.09,d);o.connect(g).connect(sfx);o.start(s);l.start(s);o.stop(s+d+.1);l.stop(s+d+.1)}}
+const FX={
+ pop:t=>osc('sine',380+Math.random()*120,t,.09,.18,sfx,1100),
+ tap:t=>osc('square',700,t,.05,.1,sfx),
+ lock:t=>{nz(t,.25,.25,sfx,'bandpass',500,2,4000);osc('triangle',1318,t+.12,.3,.22,sfx);osc('triangle',1760,t+.2,.3,.15,sfx)},
+ tick:(t,hi)=>{osc('sine',hi?1500:1050,t,.05,.35,sfx);osc('square',hi?3000:2100,t,.015,.05,sfx)},
+ heart:t=>{osc('sine',60,t,.12,.7,sfx,40);osc('sine',55,t+.18,.14,.55,sfx,38)},
+ ok:t=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>osc('triangle',f,t+i*.08,.28,.25,sfx));FX.cheer(t+.15,.5)},
+ no:t=>{[392,370,349].forEach((f,i)=>tromb(f,t+i*.3,.27));tromb(330,t+.9,.8,true)},
+ late:t=>{osc('sawtooth',110,t,.7,.16,sfx);osc('sawtooth',117,t,.7,.16,sfx);osc('square',55,t,.7,.1,sfx)},
+ boom:(t,n=1)=>{const k=Math.min(6,n);for(let i=0;i<k;i++){const s=t+i*.11;osc('sine',120,s,.35,.55,sfx,35);nz(s,.18,.18,sfx,'lowpass',900)}},
+ whistle:(t,n=3)=>ref(t,n),
+ horn:t=>{[0,.17,.34].forEach((d,k)=>{const L=k==2?.7:.12;[1,1.5,2.01,3].forEach(m=>osc('sawtooth',440*m,t+d,L,.07,sfx,440*m*.96,.01))})},
+ roll:t=>{for(let i=0;i<50;i++)nz(t+i*.034,.05,.04+.3*i/50,sfx,'bandpass',1800,1);nz(t+1.75,1.6,.35,sfx,'highpass',5000);osc('sine',100,t+1.75,.5,.6,sfx,40)},
+ cheer:(t,v=1)=>{for(let i=0;i<6;i++)nz(t+i*.07,1.1+Math.random()*.7,.1*v,sfx,'bandpass',500+Math.random()*1000,.7);whistle(t+.2,v);whistle(t+.7,v*.7)},
+ swoosh:t=>nz(t,.35,.2,sfx,'bandpass',300,1.5,3000),
+ uhoh:t=>{osc('square',523,t,.14,.08,sfx);osc('square',392,t+.2,.3,.08,sfx);osc('square',330,t+.55,.35,.07,sfx,300)},
+ lucky:t=>{[392,523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>osc('triangle',f,t+i*.06,.22,.18,sfx))},
+ ding:t=>osc('triangle',1046.5,t,.4,.2,sfx)
+};
+function play(n,...a){if(!sfxOn||!A())return;try{FX[n](ac.currentTime+.02,...a)}catch(_){}}
+// synthesised Afrobeats-style groove. The round music speeds up as fewer people remain.
+const ROOT=[110,87.31,130.81,98], MEL=[[880,0,1046.5,0,784,0,880,0],[698.5,0,880,0,1046.5,0,880,784],[784,0,1046.5,0,1174.7,0,1046.5,0],[784,0,987.8,0,880,0,784,659.3]];
+const bpm=()=>!mode?96:mode==='q'?Math.min(150,116+(30-alive().length)*1.3):{lobby:104,chill:96,party:112}[mode];
+function synth(m){if(!ac||!musicOn||!m)return;if(!schedT){nextT=ac.currentTime+.06;stepN=0;schedT=setInterval(sched,25)}}
+// real recorded Afrobeats instrumentals (Pixabay Content License: free to use in games). Synth groove is only a fallback.
+const TRK={lobby:['lobby',.7],q:['rounds',.8],chill:['rounds',.22],party:['party',.85]}; let TR=null, trackOK=true;
+function music(m){
+ mode=m; if(!trackOK){mode=m;return synth(m)}
+ if(!TR){TR={};['lobby','rounds','party'].forEach(k=>{const a=new Audio('music/'+k+'.mp3');a.loop=true;a.preload='auto';a.addEventListener('error',()=>{trackOK=false;Object.values(TR).forEach(x=>x.pause());synth(mode)});TR[k]=a})}
+ const want=musicOn&&m?TRK[m]:null;
+ Object.entries(TR).forEach(([k,a])=>{if(!want||want[0]!==k)a.pause()});
+ if(!want)return;
+ const a=TR[want[0]]; a.volume=want[1];
+ try{a.playbackRate=m==='q'?1+Math.min(.07,Math.max(0,30-alive().length)*.003):1}catch(_){}
+ if(a.paused){if(m==='q'&&a.currentTime>60)a.currentTime=0;a.play().catch(()=>{})}
+}
+function sched(){if(!ac)return;if(!mode||!musicOn){nextT=ac.currentTime+.05;return}const spb=60/bpm()/4;while(nextT<ac.currentTime+.12){try{beat(stepN,nextT)}catch(_){}nextT+=spb;stepN=(stepN+1)%64}}
+function beat(s,t){
+ const i=s%16, bar=s>>4, r=ROOT[bar], M=musicG;
+ const kick=v=>osc('sine',150,t,.16,v,M,42), clap=v=>nz(t,.12,v,M,'bandpass',1500,1.2), shk=v=>nz(t,.035,v,M,'highpass',7500), bell=(f,v)=>osc('triangle',f,t,.09,v,M), logd=(f,v)=>osc('sine',f*1.6,t,.32,v,M,f);
+ if(mode==='q'){
+  const rr=[110,116.5,123.5,130.8][bar];
+  if(i%4===0)kick(.7); shk(i%2?.05:.1); if(i%2===0)logd(rr,.35); if(i===4||i===12)clap(.25);
+  if(i%4===2)osc('square',rr*4,t,.05,.04,M);
+  if(alive().length<=5&&i%8===6)osc('sawtooth',rr*8,t,.08,.025,M);
+  return;
+ }
+ const v=mode==='chill'?.55:1;
+ if([0,7,8,11].includes(i)||(mode==='party'&&(i===4||i===12)))kick(.7*v);
+ if(i===4||i===12)clap(.28*v);
+ shk((i%2?.09:.05)*v);
+ if([0,3,6,10,12].includes(i))bell(i===6||i===12?690:920,.08*v);
+ if([0,3,6,10,14].includes(i))logd(i===6||i===14?r*2:r,.42*v);
+ if(mode!=='chill'&&i%2===0){const f=MEL[bar][i/2];if(f)osc('triangle',f,t,.18,.07,M)}
+ if(mode==='party'&&i%2===1)osc('square',r*4,t,.04,.025,M);
+}
+
+/* ================= game ================= */
+function reset(){
+ const keep=ROLE==='host'&&S?S.players.filter(p=>p.remote).map(p=>mk(p.name,p.col,false,'',p.id)):[];
+ keep.forEach(p=>p.remote=true);
+ S={phase:'lobby',players:keep,round:0,deck:null,q:null,t0:0,lim:10,hist:[],qlog:[],code:NET.code||String(1000+Math.floor(Math.random()*9000)),fell:[],lucky:false,caught:false,rank:null};
+ me=null; botTimers.forEach(clearTimeout); botTimers=[]; clearInterval(joinTimer); clearInterval(tick); clearInterval(autoT);
+ if(ROLE!=='demo'){render();music(ROLE==='host'?'lobby':null);return}
+ const list=shuffle([...BOTS.map(n=>[n,'']),...CHEATS]); let i=0;
+ joinTimer=setInterval(()=>{ if(i>=list.length||S.phase!=='lobby'){clearInterval(joinTimer);return}
+  const p=mk(list[i][0],pick(COLS),false,list[i][1]); i++; S.players.push(p); renderHost(); if(me)renderPhone(); play('pop'); },320);
+ render(); music('lobby');
+}
+function mk(name,col,isMe,cheat='',id){return{id:id||('b'+Math.random().toString(36).slice(2,8)),name,col,me:isMe,cheat,out:0,why:'',ans:null,at:0,tt:0,skill:.2+Math.random()*.8,away:false,awayN:0,fastN:0,times:[],flags:[],cleared:false,back:null,ok:0,run:0,leaves:0,chk:[0,0],taps:[],cAns:null}}
+const flagged=p=>p.flags.length>0&&!p.cleared;
+const alive=()=>S?S.players.filter(p=>!p.out):[];
+const review=()=>S.players.filter(p=>flagged(p)&&!p.out);
+function flag(p,k){if(p.cleared||p.flags.includes(k))return false;p.flags.push(k);return true}
+// final order: anyone held for review can't win; then who lasted longest; then fastest total answer time
+const standings=()=>S.rank?S.rank.map(byId).filter(Boolean):S.players.slice().sort((a,b)=>(flagged(a)-flagged(b))||((b.out||99)-(a.out||99))||(a.tt-b.tt));
+
+function start(){
+ clearInterval(joinTimer);
+ const by=l=>PK.order(q=>q[0]===l).reverse();   // draw() pops from the end, so unseen come out first
+ S.deck={1:by(1),2:by(2),3:by(3),4:by(4)};
+ S.hist=[S.players.length]; play('horn'); play('whistle',1); setTimeout(next,900);
+}
+function draw(l){for(let k=l;k>=1;k--)if(S.deck[k].length)return S.deck[k].pop();return null}
+function next(){
+ clearInterval(autoT);
+ S.round++; const q=draw(lvl(S.round)); if(q)PK.seen([q]);
+ if(!q||S.round>MAXR){S.round--;final();return}
+ S.q={lv:q[0],s:q[1],a:q[2],note:q[3]}; S.lim=lim(S.round);
+ S.phase='q'; S.t0=performance.now(); lastSec=S.lim+1;
+ S.players.forEach(p=>{p.ans=null;p.away=false;p.at=0}); S.swap=Math.random()<.5;
+ alive().filter(p=>!p.me&&!p.remote).forEach(p=>{
+  let t,ans,L=S.lim*1000;
+  const acc=.62+p.skill*.33-(S.q.lv-1)*.07;
+  if(p.cheat==='fast'){t=380+Math.random()*350;ans=Math.random()<.93?S.q.a:!S.q.a}
+  else if(p.cheat==='away'){p.away=true;p.leaves++;t=L*(.55+Math.random()*.25);ans=Math.random()<.93?S.q.a:!S.q.a}
+  else{if(Math.random()<.025)return; t=1100+Math.random()*(L-2400)*(1.25-p.skill*.6);ans=Math.random()<acc?S.q.a:!S.q.a}
+  botTimers.push(setTimeout(()=>answer(p,ans),t));
+ });
+ render(); play('swoosh'); music('q'); clearInterval(tick); tick=setInterval(loop,100);
+}
+function answer(p,v){
+ if(p.out||p.ans!==null||S.phase!=='q')return;
+ p.ans=v; p.at=(performance.now()-S.t0)/1000;
+ if(p.me){play('tap');play('lock');renderPhone()}
+ const el=document.querySelector(`.tile[data-i="${S.players.indexOf(p)}"]`); if(el)el.classList.add('in');
+ const c=$('#cnt'); if(c)c.textContent=alive().filter(x=>x.ans!==null).length;
+ if(alive().every(x=>x.ans!==null)) setTimeout(reveal,500);
+}
+function loop(){
+ const left=Math.max(0,S.lim-(performance.now()-S.t0)/1000), s=Math.ceil(left);
+ document.querySelectorAll('.timer i').forEach(e=>e.style.width=(left/S.lim*100)+'%');
+ if(s!==lastSec){lastSec=s;document.querySelectorAll('.secs').forEach(e=>e.textContent=s);if(s<=4&&s>0)play('tick',s<=2);else if(s>4&&alive().length<=5)play('heart')}
+ if(left<=0&&(ROLE!=='host'||(performance.now()-S.t0)/1000>=S.lim+.8)) reveal();
+}
+function fairCheck(p){
+ if(p.ans===null)return false;
+ p.times.push(p.at); let n=false;
+ const right=p.ans===S.q.a;
+ if(p.at<1&&right&&++p.fastN>=2)n=flag(p,'fast')||n;
+ if(p.away&&right&&++p.awayN>=2)n=flag(p,'away')||n;
+ if(right){p.ok++;p.run++}else p.run=0;
+ if(p.run>=8){const t=p.times.slice(-8),m=t.reduce((a,b)=>a+b)/8,sd=Math.sqrt(t.reduce((a,b)=>a+(b-m)**2,0)/8);if(sd<.35)n=flag(p,'perfect')||n}
+ if(p.times.length>=6){const m=p.times.reduce((a,b)=>a+b)/p.times.length,sd=Math.sqrt(p.times.reduce((a,b)=>a+(b-m)**2,0)/p.times.length);if(sd<.15)n=flag(p,'clock')||n}
+ return n;
+}
+function reveal(){
+ if(S.phase!=='q')return; clearInterval(tick); botTimers.forEach(clearTimeout); botTimers=[];
+ const A_=alive(), wrong=A_.filter(p=>p.ans!==S.q.a);
+ let caught=false;
+ A_.forEach(p=>{p.tt+=p.ans===null?S.lim:p.at; if(fairCheck(p))caught=true});
+ S.lucky=wrong.length===A_.length&&A_.length>0;   // everybody missed: nobody goes out
+ S.fell=S.lucky?[]:wrong;
+ S.fell.forEach(p=>{p.out=S.round;p.why=p.ans===null?'late':'wrong'});
+ S.hist.push(alive().length); (S.qlog=S.qlog||[]).push({s:S.q.s,ok:A_.length-wrong.length,n:A_.length});
+ S.phase='reveal'; S.caught=caught; S.line=null; S.anim=true; render(); S.anim=false; music('chill');
+ // sounds
+ if(S.lucky)play('lucky');
+ else if(S.fell.length){play('whistle',S.fell.length>=5?3:2);setTimeout(()=>play('boom',S.fell.length),350)}
+ else play('ding');
+ if(me&&me.out===S.round)setTimeout(()=>play(me.why==='late'?'late':'no'),900);
+ else if(me&&!me.out&&me.ans===S.q.a)setTimeout(()=>play('ok'),700);
+ if(caught)setTimeout(()=>play('uhoh'),1500);
+ autoNext();
+}
+const over=()=>alive().length<=1||S.round>=MAXR;
+function autoNext(){
+ clearInterval(autoT); let n=AUTO;
+ const lab=()=>{const b=$('#nx');if(b)b.textContent=(over()?'Crown the champion':'Next round')+` (${n})`};
+ lab(); autoT=setInterval(()=>{n--; if(n<=0){clearInterval(autoT);go()}else lab()},1000);
+}
+function go(){clearInterval(autoT); if(S.phase!=='reveal')return; if(over())final(); else if(CHECKS.includes(S.round))check(); else next()}
+// human check: tap the picture we name. Positions shuffle each time, so a fixed auto-tapper fails.
+function check(){
+ const pics=shuffle(PICS).slice(0,6); S.chk={pics,target:pick(pics),t0:performance.now(),lim:6};
+ S.phase='check'; lastSec=7; alive().forEach(p=>p.cAns=null);
+ alive().filter(p=>!p.me&&!p.remote).forEach(p=>{
+  if(p.cheat==='fast')botTimers.push(setTimeout(()=>checkTap(p,S.chk.pics[0][0]),250));
+  else botTimers.push(setTimeout(()=>checkTap(p,S.chk.target[0]),1300+Math.random()*2800));
+ });
+ render(); play('ding'); music('chill'); clearInterval(tick);
+ tick=setInterval(()=>{const left=Math.max(0,S.chk.lim-(performance.now()-S.chk.t0)/1000),s=Math.ceil(left);
+  document.querySelectorAll('.timer i').forEach(e=>e.style.width=(left/S.chk.lim*100)+'%');
+  if(s!==lastSec){lastSec=s;document.querySelectorAll('.secs').forEach(e=>e.textContent=s)}
+  if((performance.now()-S.chk.t0)/1000>=S.chk.lim+(ROLE==='host'?.8:0))endCheck()},100);
+}
+function checkTap(p,emo){
+ if(S.phase!=='check'||p.cAns!==null||p.out)return;
+ const t=(performance.now()-S.chk.t0)/1000; p.cAns=emo===S.chk.target[0]&&t>=.6;
+ if(p.me){play(p.cAns?'ding':'uhoh');renderPhone()}
+ const el=document.querySelector(`.tile[data-i="${S.players.indexOf(p)}"]`); if(el)el.classList.add(p.cAns?'ok':'bad');
+ const c=$('#ccnt'); if(c)c.textContent=alive().filter(x=>x.cAns!==null).length;
+ if(alive().every(x=>x.cAns!==null))setTimeout(endCheck,500);
+}
+function endCheck(){
+ if(S.phase!=='check')return; clearInterval(tick); botTimers.forEach(clearTimeout); botTimers=[];
+ let caught=false; alive().forEach(p=>{if(p.cAns){p.chk[0]++}else{p.chk[1]++;if(flag(p,'check'))caught=true}});
+ if(caught)play('uhoh'); setTimeout(next,caught?1400:700);
+}
+function final(){
+ clearInterval(autoT); S.phase='drum'; render(); music(null); play('roll');
+ setTimeout(()=>{S.phase='end';saveGame();render();confetti();play('horn');setTimeout(()=>play('cheer',1.3),500);music('party')},1900);
+}
+function redCard(p){p.out=S.round||1;p.why='red';p.ans=null;play('whistle',1);setTimeout(()=>play('boom',1),300);
+ if(S.phase==='q'&&alive().every(x=>x.ans!==null))setTimeout(reveal,400);
+ if(S.phase==='reveal'){S.hist[S.hist.length-1]=alive().length}
+ render()}
+
+/* ================= host ================= */
+function tile(p){const i=S.players.indexOf(p),fell=S.phase==='reveal'&&S.anim&&S.fell.includes(p);
+ return `<div class="tile${p.me?' me':''}${p.out&&!fell?' out':''}${fell?' fall out':''}${S.phase==='q'&&!p.out&&p.ans!==null?' in':''}${S.phase==='check'&&!p.out&&p.cAns!==null?(p.cAns?' ok':' bad'):''}${me&&me.back===p?' pick':''}" data-i="${i}" title="${esc(p.name)}${p.out?' · out in round '+p.out:''}">${flagged(p)?'<span class="flag">🤖</span>':''}${av(p)}<span>${esc(p.name)}</span><span class="x">${p.why==='red'?'🟥':'❌'}</span></div>`}
+function revStrip(){const R=review();if(!R.length)return'';return `<div class="rev"><b>🤖 Under review</b>${R.map(p=>{const i=S.players.indexOf(p);return `<span class="rv" title="${esc(p.flags.map(k=>WHY[k]).join(', '))}">${esc(p.name)}<button data-clear="${i}" aria-label="Clear ${esc(p.name)}">Clear</button><button class="red" data-red="${i}" aria-label="Red card ${esc(p.name)}">🟥 Red card</button></span>`}).join('')}</div>`}
+function renderHost(){
+ const h=$('#host'), P=S.players, L=alive(), tense=(S.phase==='q'||S.phase==='reveal'||S.phase==='drum'||S.phase==='check')&&L.length<=5;
+ h.classList.toggle('tense',tense);
+ if(S.phase==='lobby'){
+  h.innerHTML=`<div class="bar"><span class="pill">Lobby</span><span class="pill">${P.length} joined</span></div>
+  <div class="code">${ROLE==='host'?'<div class="qr" id="qrc"></div>':qr()}<div><span>${ROLE==='host'?`Scan, tap the WhatsApp link, or go to <strong>${esc(location.host+location.pathname)}</strong> and enter code`:'Tap the WhatsApp link, or scan, then enter code'}</span><b>${S.code}</b>
+  ${ROLE==='host'?`<div class="invite"><a class="btn alt" href="https://wa.me/?text=${encodeURIComponent(invite())}" target="_blank" rel="noopener">Share on WhatsApp</a><button class="btn alt" id="cpInv">Copy invite</button><button class="btn alt" id="addBots">${S.players.some(p=>!p.remote)?'Remove pretend players':'Add pretend players'}</button></div><span class="net${NET.ok?'':' bad'}" id="netst">${NET.ok?'Live: phones can join now':'Connecting…'}</span>`:''}</div></div>
+  <div class="rules"><div><b>✅ ❌</b>True or lie? Everybody answers at the same time.</div><div><b>💀</b>Wrong answer or timer runs out, you're out.</div><div><b>👑</b>Rounds get harder and faster till one person remains.</div></div>
+  <div class="grid lobby">${P.map(tile).join('')||'<span style="opacity:.7">Waiting for players…</span>'}</div>
+  <div class="fair"><strong>Fair play is on.</strong> Cheats get a 🟥 red card and can't be crowned.</div>
+  <div class="bar"><span style="opacity:.8">Starts at 10 seconds a round, down to 6. Everybody wrong? Nobody goes out.</span><button class="btn" id="go" ${P.length<2?'disabled':''}>Start game</button></div>`;
+  return;
+ }
+ const standing=`<div class="stand"><b>${L.length}</b><span>of ${P.length}<br>still standing</span></div>`;
+ if(S.phase==='q'||S.phase==='reveal'){
+  const rv=S.phase==='reveal', q=S.q, n=L.filter(p=>p.ans!==null).length;
+  const prev=rv?S.players.filter(p=>!p.out||p.out===S.round):L;
+  const nt=prev.filter(p=>p.ans===true).length, nf=prev.filter(p=>p.ans===false).length;
+  const head=rv?(S.lucky?`<span class="pill hot">Everybody fall! Nobody goes out</span>`:S.fell.length?`<span class="pill hot">${S.fell.length} down!</span>`:`<span class="pill">Nobody fell. Una sabi!</span>`):`<span class="pill"><span class="secs">${S.lim}</span>s · <span id="cnt">${n}</span> of ${L.length} answered</span>`;
+  h.innerHTML=`<div class="bar"><span class="pill">Round ${S.round}${L.length<=3&&!rv?' · Final showdown':''} · ${['','Easy','Medium','Hard','Very hard'][q.lv]}</span>${head}</div>
+  ${rv?'':'<div class="timer"><i></i></div>'}
+  <div class="bar qrow"><div class="stmt"><h2>${esc(q.s)}</h2></div>${standing}</div>
+  <div class="tf"><div class="t${rv?(q.a?' win':' dim'):''}">✅ Na true${rv?`<small>${nt}</small>`:''}</div><div class="f${rv?(!q.a?' win':' dim'):''}">❌ Na lie${rv?`<small>${nf}</small>`:''}</div></div>
+  ${rv&&q.note?`<div class="note">💡 ${esc(q.note)}</div>`:''}
+  ${rv&&S.fell.length?`<div class="fallen"><b>Comot:</b>${S.fell.map(p=>`<span>${esc(p.name)}${p.why==='late'?' ⏰':''}</span>`).join('')}</div>`:''}
+  ${revStrip()}
+  <div class="grid">${P.map(tile).join('')}</div>
+  <div class="bar" style="margin-top:auto"><span style="opacity:.8">${rv?(S.caught?'Fair play caught something. Check before the crown!':over()?(L.length===1?'We get a winner!':'Last round done.'):L.length<=3?'Final showdown next. Hold your breath!':pick(['Who go remain?','E dey hot!','Shine your eye!'])):'Players are answering on their phones'}</span>
+  ${rv?`<button class="btn${over()?' gold':''}" id="nx">${over()?'Crown the champion':'Next round'}</button>`:`<button class="btn alt" id="end">End round now</button>`}</div>`;
+  return;
+ }
+ if(S.phase==='check'){const done=L.filter(p=>p.cAns!==null).length;
+  h.innerHTML=`<div class="bar"><span class="pill">Picture round · after round ${S.round}</span><span class="pill"><span class="secs">6</span>s · <span id="ccnt">${done}</span> of ${L.length} done</span></div><div class="timer"><i></i></div>
+  <div class="bar qrow"><div class="stmt"><h2>📸 Picture round! Everybody tap the <span style="color:var(--sun)">${esc(S.chk.target[1])}</span> on your phone.</h2><p style="margin:6px 0 0;opacity:.85">Quick quick, before time runs out!</p></div><div class="hc">${S.chk.target[0]}</div></div>
+  ${revStrip()}<div class="grid">${P.map(tile).join('')}</div>`;return}
+ if(S.phase==='drum'){h.innerHTML=`<div class="champ" style="flex:1;justify-content:center"><div class="crown">🥁</div><h2>And the last one standing is…</h2></div>`;return}
+ // end
+ const st=standings(), c=st[0], held=S.players.filter(p=>flagged(p)&&!p.out);
+ const lastLine=c.out?`Lasted till round ${c.out}`:L.length===1?`Survived all ${S.round} rounds`:`Fastest of the ${L.length} survivors after ${S.round} rounds`;
+ h.innerHTML=`<canvas id="confetti"></canvas><div class="bar"><span class="pill">Champion</span><span class="pill">${P.length} players · ${S.round} rounds</span></div>
+ <div class="champ"><div class="crown">👑</div>${av(c)}<span class="nm">${esc(c.name)}</span><span>${esc(lastLine)}</span></div>
+ <div class="ru">${st.slice(1,5).map((p,k)=>`<div><span class="pos">${k+2}</span>${av(p)}<span>${esc(p.name)}</span><small>${p.out?'Out round '+p.out:'Survived'}</small></div>`).join('')}</div>
+ ${held.length?`<div class="rev"><b>🤖 Held from the crown:</b>${held.map(p=>`<span class="rv">${esc(p.name)}<button data-clear="${S.players.indexOf(p)}">Clear</button></span>`).join('')}</div>`:''}
+ <div><div class="small" style="opacity:.8;margin-bottom:16px">Players standing after each round</div><div class="spark">${S.hist.map((n,i)=>`<div style="height:${n/P.length*100}%" title="${i?'After round '+i:'Start'}: ${n}"><span>${n}</span></div>`).join('')}</div></div>
+ <div class="bar" style="margin-top:auto"><span style="opacity:.8">${held.length?'Under review players can\'t win until you clear them':'Clean game! Pay the champion.'}</span><button class="btn alt" id="again">Play again</button></div>`;
+}
+function qr(){
+ let s='';const r=(x,y,w,h)=>s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+ [[0,0],[14,0],[0,14]].forEach(([x,y])=>{r(x,y,7,1);r(x,y+6,7,1);r(x,y,1,7);r(x+6,y,1,7);r(x+2,y+2,3,3)});
+ let seed=+S.code;for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12))continue;seed=(seed*9301+49297)%233280;if(seed/233280>.55)r(x,y,1,1)}
+ return `<svg class="qr" viewBox="0 0 21 21" fill="#0a4a30" aria-label="Join QR code (sample)">${s}</svg>`;
+}
+
+/* ================= phone ================= */
+function renderPhone(){
+ const sc=$('#scr'), L=alive();
+ if(!me){
+  if(S.phase!=='lobby'&&(ROLE==='demo'||NET.ok)){sc.innerHTML=`<div class="mid"><div class="wait">⏳</div><h3>Game don start</h3><p>You go join the next one. Stay on this screen.</p>${ROLE==='demo'?'<button class="sbtn" id="again">Start a new game</button>':''}</div>`;return}
+  if(ROLE==='phone'&&S.joining){sc.innerHTML=`<div class="mid"><div class="wait">📡</div><h3>Joining…</h3><p>Game ${esc(NET.code)}</p></div>`;return}
+  sc.innerHTML=`<div class="mid"><h3>Last One <em>Standing</em></h3>${ROLE==='phone'?'':`<p>Game code <strong>${S.code}</strong></p>`}
+  <form id="join" style="display:grid;gap:12px;width:100%">${ROLE==='phone'?`<input id="cd" inputmode="numeric" maxlength="5" placeholder="Game code" aria-label="Game code" autocomplete="off" value="${esc(NET.code||'')}">`:''}<input id="nm" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="off" value="${esc(ROLE==='phone'?ST.name||'':'')}">${S.err?`<p class="held">${esc(S.err)}</p>`:''}
+  <div class="cols" role="group" aria-label="Pick a colour">${COLS.map(c=>`<button type="button" style="background:${c}" data-col="${c}" aria-pressed="${c===myCol}" aria-label="Colour"></button>`).join('')}</div>
+  <button class="btn">Join game</button></form>
+  <button type="button" class="linkb" id="hlp2">How to play</button>
+  <p class="small">One wrong answer and you're out. Play fair, cheats can't win.</p></div>`;
+  return;
+ }
+ const fl=flagged(me);
+ const foot=`<div class="me-score"><span>${av(me)} ${esc(me.name)}</span><span>${me.out?(me.why==='red'?'🟥 Red card':'Out · round '+me.out):fl?'🤖 Under review':S.round?'Still standing 💪':'Ready'}</span></div>`;
+ const held=fl&&!me.out?`<div class="held"><strong>🤖 Under review:</strong> the host will take a quick look at your game. You can keep playing.</div>`:'';
+ if(S.phase==='lobby'){sc.innerHTML=`<div class="mid"><div class="wait">🎉</div><h3>You're in!</h3><p>See your name on the big screen? Hold on small, the host go start soon.</p><p class="small">${S.players.length} players waiting</p></div>${foot}`;return}
+ if(me.out&&S.phase!=='end'){
+  // spectator: back a survivor
+  const lasted=S.players.filter(p=>p.out&&p.out<me.out).length;
+  const opts=L.filter(p=>!p.me);
+  const bk=me.back&&!me.back.out?`<p><strong>${esc(me.back.name)}</strong> still dey! 🙏</p>`:me.back?`<p>${esc(me.back.name)} don fall too. Pick another person.</p>`:'<p>Who you dey support now?</p>';
+  sc.innerHTML=`<div class="mid" style="justify-content:flex-start;padding-top:6px"><div class="wait">${me.why==='red'?'🟥':'😭'}</div><h3>You don comot</h3>
+  <p>${me.why==='red'?'Red card from the host.':me.why==='late'?'Timer catch you in round '+me.out+'.':'Wrong answer in round '+me.out+'.'} ${lasted?`You lasted longer than ${lasted} ${lasted===1?'person':'people'}.`:''}</p>
+  <p class="small">${L.length} still standing${S.phase==='q'?` · Round ${S.round}`:''}</p>
+  ${opts.length>1?`${bk}<div class="backs" role="group" aria-label="Back a survivor">${opts.map(p=>`<button data-back="${S.players.indexOf(p)}" aria-pressed="${me.back===p}">${av(p)}${esc(p.name)}</button>`).join('')}</div>`:''}</div>${foot}`;
+  return;
+ }
+ if(S.phase==='q'){
+  if(me.ans!==null){sc.innerHTML=`<div class="mid"><div class="wait">🤞</div><h3>Answer locked</h3><p>You said <strong>${me.ans?'Na true':'Na lie'}</strong>. Shey you sure?</p><p class="small">${L.length} still standing. Waiting for others…</p>${held}</div>${foot}`;return}
+  sc.innerHTML=`<div class="ptimer"><span>Round ${S.round} · ${L.length} left</span><span><span class="secs">${S.lim}</span>s</span></div><div class="timer" style="background:light-dark(#3a1a121a,#fff2)"><i></i></div>
+  <div class="pq">${esc(S.q.s)}</div>
+  <div class="pbtn">${S.swap?'<button class="f" data-a="0">❌ Na lie</button><button class="t" data-a="1">✅ Na true</button>':'<button class="t" data-a="1">✅ Na true</button><button class="f" data-a="0">❌ Na lie</button>'}</div>`;
+  return;
+ }
+ if(S.phase==='reveal'){
+  if(!S.line)S.line=S.lucky?'Everybody fall! You survive by luck.':me.ans===S.q.a?pick(OK):'';
+  const ok=me.ans===S.q.a;
+  sc.innerHTML=`<div class="mid" style="width:100%"><div class="res ${S.lucky?'lucky':ok?'ok':'no'}" style="width:100%"><span>${esc(S.line)}</span><b>${S.lucky?'Phew! 😅':'Still standing'}</b><span>${S.fell.length?S.fell.length+' people fell this round':'Nobody fell'}</span></div>
+  <p>${L.length===1?'<strong>Na only you remain!</strong>':`<strong>${L.length}</strong> still standing`}</p>${held}</div>${foot}`;
+  return;
+ }
+ if(S.phase==='check'){
+  if(me.cAns!==null){sc.innerHTML=`<div class="mid"><div class="wait">${me.cAns?'✅':'🤖'}</div><h3>${me.cAns?'Nice one!':'Ah, that no be am'}</h3><p>${me.cAns?'Correct. Next round dey come.':'Oya, next round dey come.'}</p></div>${foot}`;return}
+  sc.innerHTML=`<div class="ptimer"><span>📸 Picture round</span><span><span class="secs">6</span>s</span></div><div class="timer" style="background:light-dark(#3a1a121a,#fff2)"><i></i></div>
+  <div class="pq">Tap the <strong>${esc(S.chk.target[1])}</strong></div>
+  <div class="chk">${(S.chk.order||shuffle(S.chk.pics)).map(x=>`<button data-chk="${x[0]}" aria-label="${esc(x[1])}">${x[0]}</button>`).join('')}</div>`;return}
+ if(S.phase==='drum'){sc.innerHTML=`<div class="mid"><div class="wait">🥁</div><h3>Drumroll…</h3><p>Look the big screen!</p></div>${foot}`;return}
+ // end
+ const st=standings(), pos=st.indexOf(me)+1, champ=st[0];
+ const msg=fl?'The host will take a quick look at your game before rankings are final.':pos===1?'Chairman! Na you remain! 👑':me.back===champ&&me.back?`Your pick ${esc(champ.name)} won! Correct prophet. 🔮`:pos<=3?'So close! Podium finish.':`${esc(champ.name)} carry the crown.`;
+ const share=pos===1?`I be the Last One Standing out of ${S.players.length} people! 👑 Who go fit beat me?`:`I lasted ${me.out||S.round} rounds in Last One Standing (#${pos} of ${S.players.length}). Who go remain next time? 🔥`;
+ sc.innerHTML=`<div class="mid"><div class="wait">${fl?'🔍':pos===1?'👑':pos<=3?['🥇','🥈','🥉'][pos-1]:'💪'}</div><h3>${fl?'🤖 Under review':pos===1?'You won!':`You finished #${pos}`}</h3><p>${msg}</p><p class="small">${me.out?'Out in round '+me.out:'Survived all '+S.round+' rounds'} of ${S.round}</p>
+ ${fl?'':`<button class="sbtn" id="share" data-text="${esc(share)}">Copy brag for WhatsApp</button><p class="small" id="shared" aria-live="polite"></p>`}</div>${foot}`;
+}
+function render(){if(ROLE==='phone'){renderPhone();return}renderHost();if(ROLE==='demo')renderPhone();if(ROLE==='host')pub()}
+
+/* ================= events ================= */
+document.addEventListener('click',e=>{
+ A(); if(mode)music(mode);
+ const t=e.target.closest('button'); if(!t)return;
+ if(t.dataset.col){myCol=t.dataset.col;play('pop');document.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===myCol));return}
+ if(t.dataset.a!==undefined&&me&&ROLE==='phone'){phoneSend('a',{v:t.dataset.a==='1',tr:e.isTrusted,x:Math.round(e.clientX),y:Math.round(e.clientY)});return}
+ if(t.dataset.chk&&me&&ROLE==='phone'){phoneSend('c',{emo:t.dataset.chk,tr:e.isTrusted});return}
+ if(t.dataset.a!==undefined&&me){if(!e.isTrusted||(e.clientX===0&&e.clientY===0))flag(me,'robot');tapSpot(e);answer(me,t.dataset.a==='1');return}
+ if(t.dataset.chk&&me){if(!e.isTrusted)flag(me,'robot');checkTap(me,t.dataset.chk);return}
+ if(t.dataset.hclear){const [g,p]=t.dataset.hclear.split(',').map(Number);if(H[g]&&H[g].players[p]){H[g].players[p].f='';storeH();play('ding');renderDash()}return}
+ if(t.dataset.back!==undefined&&me){me.back=S.players[+t.dataset.back];play('pop');render();return}
+ if(t.dataset.clear!==undefined){const p=S.players[+t.dataset.clear];if(p){p.cleared=true;play('ding');render()}return}
+ if(t.dataset.red!==undefined){const p=S.players[+t.dataset.red];if(p)redCard(p);return}
+ switch(t.id){
+  case 'go': t.disabled=true; start(); break;
+  case 'end': reveal(); break;
+  case 'nx': go(); break;
+  case 'again': reset(); break;
+  case 'pHost': location.search='?host'; break;
+  case 'pJoin': {const c=($('#pCode').value||'').replace(/\D/g,'');location.search='?join='+(c||'');break}
+  case 'pDemo': setRole('demo'); history.replaceState(null,'','?practice'); reset(); break;
+  case 'cpInv': {const tx=invite();(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>{t.textContent='Copied!'},()=>{t.textContent=tx});play('ding');break}
+  case 'addBots': toggleBots(); break;
+  case 'hlp': case 'hlp2': help(true); break;
+  case 'hok': help(false); break;
+  case 'dsh': showDash($('#dash').hidden); break;
+  case 'clrS': H=H.filter(g=>!g.sample); storeH(); renderDash(); break;
+  case 'share': {const tx=t.dataset.text;const done=m=>{const s=$('#shared');if(s)s.textContent=m};
+   if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>done('Copied! Paste am for the group.'),()=>done(tx));else done(tx);play('ding');break}
+  case 'tH': case 'tP': view(t.id==='tH'?'host':'phone'); play('tap'); break;
+  case 'mus': musicOn=!musicOn; t.textContent=musicOn?'Music on':'Music off'; t.setAttribute('aria-pressed',musicOn); music(mode); break;
+  case 'fx': sfxOn=!sfxOn; t.textContent=sfxOn?'Sounds on':'Sounds off'; t.setAttribute('aria-pressed',sfxOn); play('ding'); break;
+ }
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault(); if(ROLE==='phone'){phoneJoin();return} if(me||S.phase!=='lobby')return; const n=$('#nm').value.trim().slice(0,14)||'You';
+ me=mk(n,myCol,true); if(navigator.webdriver)flag(me,'robot');
+ S.players.push(me); render(); play('ding');
+ if(innerWidth<=900) setTimeout(()=>view('host'),900);
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(S.phase==='q'||S.phase==='check')&&me&&!me.out&&me.ans===null){me.away=true;me.leaves++;if(ROLE==='phone'&&NET.T)NET.T.send({t:'w',id:ST.id,r:S.round})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#help').hidden)help(false)});
+addEventListener('hashchange',()=>showDash(location.hash==='#dashboard'));
+// same pixel tapped 5 times in a row = auto-clicker
+function tapSpot(e,p=me){p.taps.push(Math.round(e.clientX)+','+Math.round(e.clientY));const t=p.taps.slice(-5);if(t.length===5&&t.every(x=>x===t[0]))flag(p,'spot')}
+function help(on){$('#help').hidden=!on;if(on)$('#hok').focus();else{try{localStorage.setItem('los-help-seen','1')}catch(_){}}play('tap')}
+function showDash(on){
+ $('#dash').hidden=!on; $('#main').hidden=on; $('#tabs').style.visibility=on?'hidden':''; $('#foot').hidden=on;
+ $('#dsh').textContent=on?'Back to game':'Dashboard';
+ if(on){renderDash();scrollTo(0,0);if(location.hash!=='#dashboard')history.replaceState(null,'','#dashboard')}else if(location.hash)history.replaceState(null,'',' ');
+}
+
+/* ================= live play ================= */
+function setRole(r){ROLE=r;document.body.className='r-'+r;const m=$('#main');m.dataset.v=r==='host'?'host':'phone';
+ if(r==='phone'){musicOn=false;const b=$('#mus');b.textContent='Music off';b.setAttribute('aria-pressed',false)}}
+const joinURL=()=>location.origin+location.pathname+'?join='+NET.code;
+const invite=()=>`Oya! Last One Standing don start 🔥 One wrong answer and you're out. Tap to join: ${joinURL()} (code ${NET.code})`;
+function drawQR(){const el=$('#qrc');if(!el||el.dataset.done)return;
+ const go=()=>{try{el.innerHTML='';new QRCode(el,{text:joinURL(),width:94,height:94,colorDark:'#0a4a30',colorLight:'#ffffff'});el.dataset.done=1}catch(_){}};
+ if(window.QRCode)go();else loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js').then(go,()=>{})}
+function toggleBots(){
+ if(S.phase!=='lobby')return;
+ if(S.players.some(p=>!p.remote)){S.players=S.players.filter(p=>p.remote);render();return}
+ const room=Math.max(0,29-S.players.length);
+ shuffle([...BOTS.map(n=>[n,'']),...CHEATS]).filter(([n])=>!S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())).slice(0,room).forEach(([n,c])=>S.players.push(mk(n,pick(COLS),false,c)));
+ play('pop');render();
+}
+async function hostStart(){
+ setRole('host'); NET.code=QS.get('host')&&/^\d{5}$/.test(QS.get('host'))?QS.get('host'):genCode();
+ history.replaceState(null,'','?host='+NET.code+(LOCALNET?'&net=local':'')+location.hash);
+ reset();
+ await hostKeys();
+ try{NET.T=await transport(NET.code);NET.ok=true}catch(e){NET.ok=false;const n=$('#netst');if(n)n.textContent=e.message;return}
+ NET.T.on=m=>{hostMsg(m).catch(()=>{})};
+ renderHost(); pub();
+}
+let pubT=0;
+function pub(){if(ROLE!=='host'||!NET.ok)return;if(pubT)return;pubT=setTimeout(()=>{pubT=0;NET.T.send(snap())},60);setTimeout(drawQR,0)}
+function snap(){
+ const rv=S.phase==='reveal'||S.phase==='check'||S.phase==='drum'||S.phase==='end';
+ return{t:'s',seq:++NET.seq,code:NET.code,k:NET.pub,ph:S.phase,r:S.round,lim:S.lim,
+  el:S.phase==='q'?(performance.now()-S.t0)/1000:S.phase==='check'?(performance.now()-S.chk.t0)/1000:0,
+  q:S.q&&S.phase!=='lobby'?{s:S.q.s,lv:S.q.lv,a:rv?S.q.a:null,note:rv?S.q.note:''}:null,
+  fell:S.phase==='reveal'?S.fell.map(p=>p.id):[],lucky:S.lucky,
+  chk:S.phase==='check'?{pics:S.chk.pics,tgt:S.chk.target}:null,
+  rank:S.phase==='end'?standings().map(p=>p.id):null,
+  pl:S.players.map(p=>[p.id,p.name,p.col,p.out||0,p.why||'',flagged(p)?1:0])};
+}
+async function hostMsg(m){
+ if(!m||typeof m!=='object'||typeof m.id!=='string')return;
+ const id=m.id.slice(0,20); let p=byId(id);
+ if(m.t==='h'){pub();return}
+ if(m.t==='j'){
+  const name=cleanName(m.n)||'Player', col=COLS.includes(m.c)?m.c:COLS[0];
+  if(p){if(S.phase==='lobby'){p.name=name;p.col=col;render()}else pub();return}
+  if(S.phase!=='lobby'||S.players.length>=MAXP){pub();return}
+  let nm=name,k=2;while(S.players.some(x=>x.name.toLowerCase()===nm.toLowerCase()))nm=name.slice(0,11)+' '+k++;
+  p=mk(nm,col,false,'',id); p.remote=true; if(m.wd)flag(p,'robot');
+  S.players.push(p); play('pop'); render(); return;
+ }
+ if(!p||p.out)return;
+ if(m.t==='w'){if(S.phase==='q'||S.phase==='check'){p.away=true;p.leaves++}return}
+ if(m.t==='e'){
+  const o=await unseal(m); if(!o||o.r!==S.round)return;
+  if(o.k==='a'&&S.phase==='q'){if(!o.tr||(o.x===0&&o.y===0))flag(p,'robot');if(Number.isFinite(o.x))tapSpot({clientX:o.x,clientY:o.y},p);answer(p,!!o.v)}
+  else if(o.k==='c'&&S.phase==='check'){if(!o.tr)flag(p,'robot');checkTap(p,String(o.emo))}
+ }
+}
+// ---- phone side ----
+const PM={};
+function phoneInit(){
+ setRole('phone'); NET.code=(QS.get('join')||'').replace(/\D/g,'').slice(0,5); myCol=ST.col||COLS[0];
+ S={phase:'lobby',players:[],round:0,q:null,t0:0,lim:10,fell:[],lucky:false,code:NET.code,rank:null,joining:false,err:''};
+ render();
+ if(NET.code&&ST.name&&ST.code===NET.code){phoneJoin(true)}
+}
+async function phoneJoin(auto){
+ const cd=auto?NET.code:(($('#cd')||{}).value||'').replace(/\D/g,'').slice(0,5);
+ const nm=auto?ST.name:cleanName(($('#nm')||{}).value);
+ if(!/^\d{5}$/.test(cd)){S.err='Enter the 5-digit code from the big screen.';render();return}
+ if(!nm){S.err='Type your name.';render();return}
+ ST.name=nm;ST.col=myCol;ST.code=cd;saveST(); S.err=''; S.joining=true; render();
+ if(NET.T&&NET.code!==cd){NET.T.leave();NET.T=null}
+ NET.code=cd; history.replaceState(null,'','?join='+cd+(LOCALNET?'&net=local':''));
+ try{if(!NET.T){NET.T=await transport(cd);NET.T.on=phoneMsg}}catch(e){S.joining=false;S.err=e.message;render();return}
+ NET.T.send({t:'j',id:ST.id,n:nm,c:myCol,wd:!!navigator.webdriver});
+ clearTimeout(NET.jt); NET.jt=setTimeout(()=>{if(S.joining){S.joining=false;S.err='No game found with that code. Check the code on the big screen.';render()}},8000);
+ play('ding');
+}
+let ptick=0;
+function phoneMsg(m){
+ if(!m||m.t!=='s'||m.code!==NET.code)return;
+ if(m.seq<=NET.last&&m.seq>3)return; NET.last=m.seq; NET.ok=true; NET.pub=m.k||'';
+ const newPhase=m.ph!==S.phase||m.r!==S.round;
+ S.players=(m.pl||[]).map(a=>{const p=PM[a[0]]||(PM[a[0]]={id:a[0],ans:null,cAns:null,flags:[],cleared:false,back:null,times:[],taps:[]});
+  p.name=a[1];p.col=a[2];p.out=a[3];p.why=a[4];p.flags=a[5]?['x']:[];p.me=a[0]===ST.id;return p});
+ const mine=PM[ST.id]&&S.players.includes(PM[ST.id])?PM[ST.id]:null;
+ if(mine&&S.joining){S.joining=false;clearTimeout(NET.jt);if(innerWidth>900)window.scrollTo(0,0)}
+ me=mine; if(!me&&S.joining&&m.ph!=='lobby'){S.joining=false;clearTimeout(NET.jt)}
+ const prev=S.phase; S.phase=m.ph; S.round=m.r; S.lim=m.lim; S.rank=m.rank; S.lucky=!!m.lucky;
+ S.q=m.q?{s:m.q.s,lv:m.q.lv,a:m.q.a,note:m.q.note}:null;
+ S.fell=(m.fell||[]).map(id=>PM[id]).filter(Boolean);
+ if(m.chk&&(newPhase||!S.chk))S.chk={pics:m.chk.pics,target:m.chk.tgt,order:shuffle(m.chk.pics)};
+ if(newPhase){
+  if(S.phase==='q'){S.players.forEach(p=>p.ans=null);S.swap=Math.random()<.5;S.t0=performance.now()-(m.el||0)*1000;lastSec=99;if(me)me.away=false}
+  if(S.phase==='check'){S.players.forEach(p=>p.cAns=null);S.chk.t0=performance.now()-(m.el||0)*1000;lastSec=99}
+  if(S.phase==='reveal'){S.line=null;S.anim=true;
+   if(me&&me.out===S.round)play(me.why==='late'?'late':'no');else if(me&&!me.out&&me.ans===S.q.a)play('ok');else if(S.lucky)play('lucky');else play('ding')}
+  if(S.phase==='q'||S.phase==='check'){play('swoosh');clearInterval(ptick);ptick=setInterval(phoneTick,100)}else clearInterval(ptick);
+  if(S.phase==='end'){play('horn');setTimeout(()=>play('cheer',1),400)}
+ }
+ renderPhone();
+}
+function phoneTick(){
+ const lim=S.phase==='check'?6:S.lim, t0=S.phase==='check'?S.chk.t0:S.t0;
+ const left=Math.max(0,lim-(performance.now()-t0)/1000), s=Math.ceil(left);
+ document.querySelectorAll('.timer i').forEach(e=>e.style.width=(left/lim*100)+'%');
+ if(s!==lastSec){lastSec=s;document.querySelectorAll('.secs').forEach(e=>e.textContent=s);if(S.phase==='q'&&s<=3&&s>0&&me&&!me.out&&me.ans===null)play('tick',s<=2)}
+ if(left<=0)clearInterval(ptick);
+}
+async function phoneSend(k,o){
+ if(!NET.T||!me||me.out)return;
+ if(k==='a'){if(S.phase!=='q'||me.ans!==null)return;me.ans=o.v;me.at=(performance.now()-S.t0)/1000;play('tap');play('lock')}
+ if(k==='c'){if(S.phase!=='check'||me.cAns!==null)return;me.cAns=o.emo===S.chk.target[0];play(me.cAns?'ding':'uhoh')}
+ renderPhone();
+ const sealed=await seal({k,r:S.round,...o});
+ NET.T.send({t:'e',id:ST.id,...sealed});
+}
+
+/* ================= dashboard ================= */
+const sdev=a=>{if(a.length<2)return null;const m=a.reduce((x,y)=>x+y)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)};
+const r1=x=>Math.round(x*10)/10;
+function rec(p,rounds){return{n:p.name,f:flagged(p)?p.flags[0]:'',out:p.out||0,times:p.times.map(r1),ok:p.ok,lv:p.leaves||0,chk:p.chk,win:false}}
+function saveGame(){
+ const st=standings(), g={at:Date.now(),sample:false,rounds:S.round,n:S.players.length,hist:S.hist,qs:S.qlog||[],players:S.players.map(p=>rec(p))};
+ const c=g.players[S.players.indexOf(st[0])]; if(c&&!c.f)c.win=true;
+ H.unshift(g); H=H.slice(0,50); storeH();
+}
+function sampleGames(){
+ const out=[], now=Date.now();
+ for(let k=0;k<6;k++){
+  const ps=shuffle(BOTS).slice(0,20+Math.floor(Math.random()*8)).map(n=>({name:n,cheat:'',skill:.2+Math.random()*.8,out:0,times:[],ok:0,leaves:0,chk:[0,0],flags:[],cleared:true}));
+  if(k%2===0)ps.push({name:'SharpSharp99',cheat:'fast',out:0,times:[],ok:0,leaves:0,chk:[0,0],flags:[],cleared:false});
+  if(k%3===0)ps.push({name:'Oga Google',cheat:'away',out:0,times:[],ok:0,leaves:0,chk:[0,0],flags:[],cleared:false});
+  if(k===4)ps.push({name:'AutoTap Pro',cheat:'clock',out:0,times:[],ok:0,leaves:0,chk:[0,0],flags:[],cleared:false});
+  const by=l=>shuffle(Q.filter(q=>q[0]===l)), deck={1:by(1),2:by(2),3:by(3),4:by(4)}, hist=[ps.length], qs=[];
+  let r=0;
+  while(ps.filter(p=>!p.out).length>1&&r<MAXR){r++;const lv=lvl(r),L=lim(r),q=deck[lv].pop()||deck[1].pop(),A_=ps.filter(p=>!p.out);let okN=0;
+   const res=A_.map(p=>{let t,ok;
+    if(p.cheat==='fast'){t=.4+Math.random()*.35;ok=Math.random()<.93}
+    else if(p.cheat==='away'){t=L*(.55+Math.random()*.25);ok=Math.random()<.93;p.leaves++}
+    else if(p.cheat==='clock'){t=2+Math.random()*.1;ok=Math.random()<.9}
+    else{if(Math.random()<.025)return[p,null,false];t=1.1+Math.random()*(L-2.4)*(1.25-p.skill*.6);ok=Math.random()<.62+p.skill*.33-(lv-1)*.07}
+    p.times.push(r1(t));if(ok){p.ok++;okN++}return[p,t,ok]});
+   qs.push({s:q[1],ok:okN,n:A_.length});
+   if(okN>0)res.forEach(([p,t,ok])=>{if(!ok)p.out=r});
+   if(CHECKS.includes(r))ps.filter(p=>!p.out).forEach(p=>{if(p.cheat==='fast')p.chk[1]++;else p.chk[0]++});
+   hist.push(ps.filter(p=>!p.out).length)}
+  ps.forEach(p=>{if(p.cheat){p.flags=[p.cheat==='fast'?(p.chk[1]?'check':'fast'):p.cheat==='away'?'away':'clock']}});
+  const players=ps.map(p=>({n:p.name,f:p.cheat?p.flags[0]:'',out:p.out,times:p.times,ok:p.ok,lv:p.leaves,chk:p.chk,win:false}));
+  const champ=players.slice().sort((a,b)=>(!!a.f-!!b.f)||((b.out||99)-(a.out||99)))[0]; if(champ&&!champ.f)champ.win=true;
+  const d=new Date(now-(k*3+1)*864e5);d.setHours(20,30,0,0);
+  out.push({at:+d,sample:true,rounds:r,n:ps.length,hist,qs,players});
+ }
+ return out;
+}
+function loadH(){try{const h=JSON.parse(localStorage.getItem(HK));if(Array.isArray(h)){H=h;return}}catch(_){}H=sampleGames();storeH()}
+function storeH(){try{localStorage.setItem(HK,JSON.stringify(H))}catch(_){}}
+function renderDash(){
+ const G=H, allP=G.flatMap(g=>g.players), times=allP.flatMap(p=>p.times);
+ const revs=[];G.forEach((g,gi)=>g.players.forEach((p,pi)=>{if(p.f)revs.push({p,g,gi,pi})}));
+ $('#dsub').innerHTML=`Every game hosted on this device. ${G.some(g=>g.sample)?'Includes sample games so you can see how it fills up. <button class="sbtn alt" id="clrS">Remove sample games</button>':''}`;
+ const avgR=G.length?G.reduce((a,g)=>a+g.rounds,0)/G.length:0;
+ $('#tiles').innerHTML=[[G.length,'games played'],[new Set(allP.map(p=>p.n)).size,'different players'],[times.length,'answers given'],[r1(avgR),'rounds per game'],[revs.length,'🤖 under review']].map(([b,s])=>`<div class="dtile"><b>${b}</b><span>${s}</span></div>`).join('');
+ // bot radar
+ const pm={};allP.forEach(p=>{const m=pm[p.n]||(pm[p.n]={n:p.n,g:0,t:[],ok:0,lv:0,cp:0,cf:0,f:''});m.g++;m.t.push(...p.times);m.ok+=p.ok;m.lv+=p.lv||0;m.cp+=p.chk?p.chk[0]:0;m.cf+=p.chk?p.chk[1]:0;if(p.f)m.f=p.f});
+ const rows=Object.values(pm).map(m=>{const a=m.t.length,avg=a?m.t.reduce((x,y)=>x+y)/a:0,sd=sdev(m.t),acc=a?m.ok/a:0;
+  const hot={avg:a>=3&&avg<1.2,sd:a>=5&&sd!==null&&sd<.3,acc:a>=8&&acc===1,lv:m.lv>=2,cf:m.cf>0};
+  const score=(hot.avg?2:0)+(hot.sd?2:0)+(hot.acc?1:0)+(hot.lv?1:0)+(hot.cf?3:0)+(m.f?3:0);
+  return{...m,a,avg,sd,acc,hot,score}}).sort((x,y)=>y.score-x.score||x.avg-y.avg);
+ const td=(v,h)=>`<td class="n${h?' hot':''}">${v}</td>`;
+ $('#radar').innerHTML=rows.slice(0,14).map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${m.g}</td><td class="n">${m.a}</td>${td(m.a?r1(m.avg)+'s':'–',m.hot.avg)}${td(m.sd===null?'–':'±'+m.sd.toFixed(2)+'s',m.hot.sd)}${td(m.a?Math.round(m.acc*100)+'%':'–',m.hot.acc)}${td(m.lv,m.hot.lv)}${td(m.cp+m.cf?`${m.cp} pass${m.cf?' · '+m.cf+' fail':''}`:'–',m.hot.cf)}<td><span class="vd ${m.f?'bot':m.score>=3?'sus':'ok'}">${m.f?'🤖 '+esc(WHY[m.f]||m.f):m.score>=3?'Suspicious':'Looks human'}</span></td></tr>`).join('')||'<tr><td colspan="9">No players yet.</td></tr>';
+ const bins=Array(10).fill(0);times.forEach(t=>bins[Math.min(9,Math.floor(t))]++);const mx=Math.max(1,...bins);
+ $('#hist').innerHTML=bins.map((b,i)=>`<div class="${i===0?'bot':''}" style="height:${b/mx*100}%" title="${i}–${i+1} seconds: ${b} answers"></div>`).join('');
+ const fall=[];G.forEach(g=>g.hist.forEach((n,i)=>{if(i){(fall[i]=fall[i]||[]).push(n/g.n)}}));
+ $('#fall').innerHTML=fall.slice(1,13).map((a,i)=>{const v=a.reduce((x,y)=>x+y)/a.length;return `<div class="hb2"><span>Round ${i+1}</span><span class="tr"><i style="width:${v*100}%"></i></span><b>${Math.round(v*100)}%</b></div>`}).join('')||'<p class="small">No games yet.</p>';
+ const qm={};G.flatMap(g=>g.qs).forEach(q=>{const m=qm[q.s]||(qm[q.s]={s:q.s,ok:0,n:0});m.ok+=q.ok;m.n+=q.n});
+ $('#hard').innerHTML=Object.values(qm).filter(m=>m.n>=3).sort((a,b)=>a.ok/a.n-b.ok/b.n).slice(0,5).map(m=>`<div class="hq"><span>${esc(m.s)}</span><b>${Math.round(m.ok/m.n*100)}%</b><span class="tr"><i style="width:${m.ok/m.n*100}%"></i></span></div>`).join('')||'<p class="small">No statements yet.</p>';
+ const cm={};allP.filter(p=>!p.f).forEach(p=>{const m=cm[p.n]||(cm[p.n]={n:p.n,g:0,w:0,b:0});m.g++;if(p.win)m.w++;m.b=Math.max(m.b,p.out||99)});
+ $('#tops').innerHTML=Object.values(cm).sort((a,b)=>b.w-a.w||b.b-a.b).slice(0,8).map(m=>`<tr><td>${esc(m.n)}</td><td class="n">${m.g}</td><td class="n">${m.w}</td><td class="n">${m.b===99?'Survived':m.b}</td></tr>`).join('');
+ $('#revs').innerHTML=revs.map(x=>`<div class="li"><span><strong>${esc(x.p.n)}</strong> <small>· ${esc(WHY[x.p.f]||x.p.f)} · ${new Date(x.g.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</small></span><button class="sbtn" data-hclear="${x.gi},${x.pi}">Clear</button></div>`).join('')||'<p class="small">Nobody under review. Clean games!</p>';
+ $('#recent').innerHTML=G.slice(0,8).map(g=>{const w=g.players.find(p=>p.win),f=g.players.filter(p=>p.f).length;
+  return `<div class="li"><span><strong>${new Date(g.at).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</strong> <small>· ${g.n} players · ${g.rounds} rounds${f?` · ${f} 🤖`:''}</small>${g.sample?'<span class="tag">sample</span>':''}</span><span>${w?`Champion <strong>${esc(w.n)}</strong>`:'No champion'}</span></div>`}).join('')||'<p class="small">Play a game and it shows up here.</p>';
+}
+function view(v){$('#main').dataset.v=v;$('#tH').setAttribute('aria-selected',v==='host');$('#tP').setAttribute('aria-selected',v==='phone')}
+
+function confetti(){
+ const c=$('#confetti'); if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const x=c.getContext('2d'); c.width=c.clientWidth; c.height=c.clientHeight;
+ const bits=Array.from({length:140},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*3,s:6+Math.random()*6,r:Math.random()*6,col:pick(['#ffc53d','#e8571a','#ff4f8b','#ffffff','#2f7cf6'])}));
+ let f=0;(function d(){if(!document.body.contains(c))return;x.clearRect(0,0,c.width,c.height);
+  bits.forEach(b=>{b.y+=b.v;b.x+=Math.sin((f+b.r*20)/20);b.r+=.05;if(b.y>c.height&&f<240)b.y=-10;x.save();x.translate(b.x,b.y);x.rotate(b.r);x.fillStyle=b.col;x.fillRect(-b.s/2,-b.s/4,b.s,b.s/2);x.restore()});
+  if(++f<420)requestAnimationFrame(d)})();
+}
+loadH();
+if(IN_ART){$('#pHost').disabled=true;$('#pJoin').disabled=true;$('#offl').hidden=false}
+if(ROLE==='host')hostStart();
+else if(ROLE==='phone')phoneInit();
+else{setRole(ROLE);reset()}
+if(location.hash==='#dashboard'&&ROLE!=='phone')showDash(true);
+try{if(!localStorage.getItem('los-help-seen'))help(true)}catch(_){help(true)}
+}
+</script>
+</body>
+</html>
