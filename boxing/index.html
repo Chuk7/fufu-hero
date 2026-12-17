@@ -53,6 +53,7 @@ label{font-size:14px;color:#c9c4ef}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .chip{flex:1;padding:10px;border-radius:999px;border:2px solid var(--line);background:#0f0c26;color:#fff;font:600 15px Rubik;cursor:pointer}
 .chip.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
+.flg{width:18px;height:12px;vertical-align:-1px;image-rendering:pixelated}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:10px 0}
 .bx{background:#0f0c26;border:3px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;color:#fff;text-align:left;font:inherit;position:relative}
 .bx.on{border-color:var(--gold);background:#2a2350}
@@ -163,25 +164,29 @@ if(TOUCH)document.body.classList.add('touch');
 /* ================= data ================= */
 // th = walkout theme: style, bpm, root note, motif (scale steps, -1 = rest)
 const BOX=[
- {n:'GENERATOR',full:'Sunny "Generator" Okafor',tag:'Never runs out of light.',skin:'#6b3f22',sh:'#16a858',tr:'#ffffff',gl:'#d81e1e',hair:'low',pow:3,spd:3,stm:5,chin:3,th:{s:'afro',bpm:106,root:45,m:[0,-1,2,4,-1,4,2,0,5,-1,4,2,-1,0,2,-1]}},
- {n:'DANFO',full:'Bola "Danfo" Adeyemi',tag:'Bulldozer. No brakes.',skin:'#5a321b',sh:'#f2c418',tr:'#111111',gl:'#1d1d1d',hair:'bald',beard:1,pow:5,spd:2,stm:3,chin:4,th:{s:'fuji',bpm:118,root:43,m:[0,0,-1,2,-1,0,4,-1,2,-1,0,-1,4,2,0,-1]}},
- {n:'PEPPER',fem:1,full:'Ngozi "Pepper" Eze',tag:'Fast hands, hot temper.',skin:'#8a5530',sh:'#e8251a',tr:'#ffc928',gl:'#ffc928',hair:'braids',pow:2,spd:5,stm:3,chin:3,th:{s:'afro',bpm:112,root:50,m:[4,5,4,2,-1,4,-1,2,0,-1,2,4,5,-1,4,-1]}},
- {n:'JOLLOF',full:'Tunde "Jollof" Bakare',tag:'A bit of everything.',skin:'#4d2b17',sh:'#ff7a1a',tr:'#ffffff',gl:'#e8251a',hair:'flat',pow:3,spd:3,stm:3,chin:4,th:{s:'highlife',bpm:124,root:48,m:[0,2,4,2,5,4,2,0,4,2,0,-1,2,-1,0,-1]}},
- {n:'HARMATTAN',full:'Musa "Harmattan" Garba',tag:'Cool, dry counter-puncher.',skin:'#94603a',sh:'#2b62d9',tr:'#ffffff',gl:'#f4f4f4',hair:'band',pow:3,spd:4,stm:3,chin:2,slip:1.6,th:{s:'amapiano',bpm:112,root:41,m:[0,-1,-1,4,-1,-1,2,-1,0,-1,-1,5,-1,4,-1,-1]}},
- {n:'OWAMBE',full:'Efe "Owambe" Ighodaro',tag:'Showboat. Super fills fast.',skin:'#5e3720',sh:'#9b2fd1',tr:'#ffc928',gl:'#9b2fd1',hair:'afro',pow:4,spd:3,stm:2,chin:3,spg:1.4,th:{s:'highlife',bpm:130,root:52,m:[4,4,2,0,2,4,5,4,2,-1,0,2,4,-1,-1,-1]}},
- {n:'ZOBO',fem:1,full:'Adaeze "Zobo" Okeke',tag:'Cool, sharp, hits on the counter.',skin:'#6e4124',sh:'#a3123f',tr:'#ffffff',gl:'#a3123f',hair:'puff',pow:3,spd:4,stm:4,chin:3,slip:1.3,th:{s:'amapiano',bpm:110,root:45,m:[0,-1,4,-1,-1,2,-1,5,0,-1,-1,4,-1,2,-1,-1]}},
- {n:'ODOGWU',fem:1,full:'Funmi "Odogwu" Adebayo',tag:'Heavy hands. Big heart.',skin:'#4f2c16',sh:'#111111',tr:'#d4a017',gl:'#d4a017',hair:'pony',pow:5,spd:2,stm:4,chin:4,th:{s:'fuji',bpm:112,root:42,m:[0,-1,0,4,-1,2,-1,0,4,-1,2,0,-1,4,-1,-1]}},
+ {n:'GENERATOR',fl:'NG',full:'Sunny "Generator" Okafor',tag:'Never runs out of light.',skin:'#6b3f22',sh:'#16a858',tr:'#ffffff',gl:'#d81e1e',hair:'low',pow:3,spd:3,stm:5,chin:3,th:{s:'afro',bpm:106,root:45,m:[0,-1,2,4,-1,4,2,0,5,-1,4,2,-1,0,2,-1]}},
+ {n:'DANFO',fl:'NG',full:'Bola "Danfo" Adeyemi',tag:'Bulldozer. No brakes.',skin:'#5a321b',sh:'#f2c418',tr:'#111111',gl:'#1d1d1d',hair:'bald',beard:1,pow:5,spd:2,stm:3,chin:4,th:{s:'fuji',bpm:118,root:43,m:[0,0,-1,2,-1,0,4,-1,2,-1,0,-1,4,2,0,-1]}},
+ {n:'PEPPER',fl:'NG',fem:1,full:'Ngozi "Pepper" Eze',tag:'Fast hands, hot temper.',skin:'#8a5530',sh:'#e8251a',tr:'#ffc928',gl:'#ffc928',hair:'braids',pow:2,spd:5,stm:3,chin:3,th:{s:'afro',bpm:112,root:50,m:[4,5,4,2,-1,4,-1,2,0,-1,2,4,5,-1,4,-1]}},
+ {n:'JOLLOF',fl:'NG',full:'Tunde "Jollof" Bakare',tag:'A bit of everything.',skin:'#4d2b17',sh:'#ff7a1a',tr:'#ffffff',gl:'#e8251a',hair:'flat',pow:3,spd:3,stm:3,chin:4,th:{s:'highlife',bpm:124,root:48,m:[0,2,4,2,5,4,2,0,4,2,0,-1,2,-1,0,-1]}},
+ {n:'HARMATTAN',fl:'NG',full:'Musa "Harmattan" Garba',tag:'Cool, dry counter-puncher.',skin:'#94603a',sh:'#2b62d9',tr:'#ffffff',gl:'#f4f4f4',hair:'band',pow:3,spd:4,stm:3,chin:2,slip:1.6,th:{s:'amapiano',bpm:112,root:41,m:[0,-1,-1,4,-1,-1,2,-1,0,-1,-1,5,-1,4,-1,-1]}},
+ {n:'OWAMBE',fl:'NG',full:'Efe "Owambe" Ighodaro',tag:'Showboat. Super fills fast.',skin:'#5e3720',sh:'#9b2fd1',tr:'#ffc928',gl:'#9b2fd1',hair:'afro',pow:4,spd:3,stm:2,chin:3,spg:1.4,th:{s:'highlife',bpm:130,root:52,m:[4,4,2,0,2,4,5,4,2,-1,0,2,4,-1,-1,-1]}},
+ {n:'ZOBO',fl:'NG',fem:1,full:'Adaeze "Zobo" Okeke',tag:'Cool, sharp, hits on the counter.',skin:'#6e4124',sh:'#a3123f',tr:'#ffffff',gl:'#a3123f',hair:'puff',pow:3,spd:4,stm:4,chin:3,slip:1.3,th:{s:'amapiano',bpm:110,root:45,m:[0,-1,4,-1,-1,2,-1,5,0,-1,-1,4,-1,2,-1,-1]}},
+ {n:'ODOGWU',fl:'NG',fem:1,full:'Funmi "Odogwu" Adebayo',tag:'Heavy hands. Big heart.',skin:'#4f2c16',sh:'#111111',tr:'#d4a017',gl:'#d4a017',hair:'pony',pow:5,spd:2,stm:4,chin:4,th:{s:'fuji',bpm:112,root:42,m:[0,-1,0,4,-1,2,-1,0,4,-1,2,0,-1,4,-1,-1]}},
+ {n:'THANDI',fl:'ZA',fem:1,full:'Thandi "Braai" Nkosi',tag:'Turns up the heat every round.',skin:'#5c3620',sh:'#007a4d',tr:'#ffb612',gl:'#ffb612',hair:'braids',pow:4,spd:3,stm:4,chin:3,th:{s:'amapiano',bpm:113,root:43,m:[0,-1,-1,4,-1,2,-1,-1,0,-1,5,-1,4,-1,2,-1]}},
+ {n:'KWAME',fl:'GH',full:'Kwame "Kenkey" Mensah',tag:'Steady, solid, never folds.',skin:'#4a2a16',sh:'#ce1126',tr:'#fcd116',gl:'#006b3f',hair:'low',pow:3,spd:3,stm:5,chin:4,th:{s:'highlife',bpm:122,root:47,m:[0,2,4,2,0,4,5,4,2,0,2,-1,4,2,0,-1]}},
+ {n:'WANJIRU',fl:'KE',fem:1,full:'Wanjiru "Matatu" Kamau',tag:'Runs you down like rush hour.',skin:'#3f2413',sh:'#bb0000',tr:'#111111',gl:'#006600',hair:'puff',pow:2,spd:5,stm:5,chin:2,slip:1.3,th:{s:'afro',bpm:120,root:50,m:[4,-1,2,4,-1,5,4,2,0,-1,2,-1,4,-1,0,-1]}},
+ {n:'YOUSSEF',fl:'EG',full:'Youssef "Koshary" Hassan',tag:'A bit of everything, all of it hard.',skin:'#a8744a',sh:'#111111',tr:'#c09300',gl:'#ce1126',hair:'flat',beard:1,pow:4,spd:4,stm:3,chin:3,th:{s:'fuji',bpm:116,root:45,m:[0,-1,1,-1,4,-1,1,0,-1,4,5,-1,4,1,0,-1]}},
 ];
 // career ladder opponents (made-up characters), easiest first
 const LADDER=[
- {n:'KPAKO',full:'Kpako "Plank" Usman',tag:'Stiff as wood. Slow to react.',skin:'#7a4a2a',sh:'#8a8a8a',tr:'#222222',gl:'#6b4a2a',hair:'low',pow:2,spd:2,stm:2,chin:2,ai:{L:0.05,agg:0.4,body:0.1},th:{s:'highlife',bpm:110,root:45,m:[0,-1,2,-1,4,-1,2,-1,0,-1,-1,-1,2,-1,0,-1]}},
- {n:'SHAKITI',full:'Ade "Shakiti Bobo" Lawal',tag:'All body, no brain.',skin:'#5a321b',sh:'#1aa3a3',tr:'#ffffff',gl:'#1aa3a3',hair:'bald',pow:3,spd:2,stm:3,chin:3,ai:{L:0.18,agg:0.6,body:0.6},th:{s:'fuji',bpm:116,root:43,m:[0,-1,0,2,-1,0,-1,4,0,-1,2,-1,0,-1,-1,-1]}},
- {n:'KOBO',fem:1,full:'Kemi "Kobo" Nwosu',tag:'Small but fast fast.',skin:'#6b3f22',sh:'#f2f2f2',tr:'#16a858',gl:'#16a858',hair:'braids',pow:2,spd:5,stm:3,chin:2,ai:{L:0.3,agg:0.75,body:0.2,combo:0.8},th:{s:'afro',bpm:120,root:52,m:[0,2,0,4,0,2,0,5,4,2,0,-1,2,-1,0,-1]}},
- {n:'AGEGE',full:'Femi "Agege Bread" Coker',tag:'Heavy hands. Heavy everything.',skin:'#4d2b17',sh:'#c46a1a',tr:'#f2e3c0',gl:'#f2e3c0',hair:'low',beard:1,pow:5,spd:2,stm:3,chin:5,ai:{L:0.42,agg:0.55,body:0.35,sup:0.9},th:{s:'fuji',bpm:104,root:40,m:[0,-1,-1,0,2,-1,0,-1,4,-1,-1,2,0,-1,-1,-1]}},
- {n:'OKADA',full:'Ibrahim "Okada" Bello',tag:'Rushes in. No mirror.',skin:'#94603a',sh:'#e8251a',tr:'#111111',gl:'#111111',hair:'band',pow:3,spd:4,stm:4,chin:3,ai:{L:0.55,agg:0.92,body:0.3,want:40},th:{s:'amapiano',bpm:114,root:43,m:[0,-1,4,-1,-1,2,-1,-1,0,-1,4,-1,5,-1,4,-1]}},
- {n:'SAPA',fem:1,full:'Sade "Sapa" Ojo',tag:'Defends like end of month.',skin:'#5e3720',sh:'#3a3a6e',tr:'#ffc928',gl:'#3a3a6e',hair:'puff',pow:3,spd:4,stm:4,chin:4,ai:{L:0.68,agg:0.45,body:0.25,dodge:0.6,want:54},th:{s:'highlife',bpm:118,root:47,m:[2,-1,0,-1,2,4,-1,2,0,-1,-1,-1,2,-1,0,-1]}},
- {n:'ALHAJI',full:'Alhaji "Old School" Danjuma',tag:'Seen everything. Fears nothing.',skin:'#6b3f22',sh:'#f2f2f2',tr:'#16a858',gl:'#ffffff',hair:'low',beard:1,pow:4,spd:3,stm:4,chin:4,ai:{L:0.82,agg:0.6,body:0.4,dodge:0.45,combo:0.7},th:{s:'fuji',bpm:110,root:45,m:[0,2,-1,4,-1,2,0,-1,5,-1,4,-1,2,0,-1,-1]}},
- {n:'IJOBA',full:'Chidi "Ijoba" Okonkwo',tag:'The Government. Holds the Abuja Belt.',skin:'#4d2b17',sh:'#d4a017',tr:'#16a858',gl:'#d4a017',hair:'flat',belt:1,pow:5,spd:4,stm:4,chin:5,spg:1.2,ai:{L:0.97,agg:0.8,body:0.35,dodge:0.5,combo:0.8,sup:0.9},th:{s:'amapiano',bpm:113,root:41,m:[0,-1,4,5,-1,4,-1,2,0,-1,7,-1,5,4,-1,2]}},
+ {n:'KPAKO',fl:'NG',full:'Kpako "Plank" Usman',tag:'Stiff as wood. Slow to react.',skin:'#7a4a2a',sh:'#8a8a8a',tr:'#222222',gl:'#6b4a2a',hair:'low',pow:2,spd:2,stm:2,chin:2,ai:{L:0.05,agg:0.4,body:0.1},th:{s:'highlife',bpm:110,root:45,m:[0,-1,2,-1,4,-1,2,-1,0,-1,-1,-1,2,-1,0,-1]}},
+ {n:'SHAKITI',fl:'NG',full:'Ade "Shakiti Bobo" Lawal',tag:'All body, no brain.',skin:'#5a321b',sh:'#1aa3a3',tr:'#ffffff',gl:'#1aa3a3',hair:'bald',pow:3,spd:2,stm:3,chin:3,ai:{L:0.18,agg:0.6,body:0.6},th:{s:'fuji',bpm:116,root:43,m:[0,-1,0,2,-1,0,-1,4,0,-1,2,-1,0,-1,-1,-1]}},
+ {n:'KOBO',fl:'NG',fem:1,full:'Kemi "Kobo" Nwosu',tag:'Small but fast fast.',skin:'#6b3f22',sh:'#f2f2f2',tr:'#16a858',gl:'#16a858',hair:'braids',pow:2,spd:5,stm:3,chin:2,ai:{L:0.3,agg:0.75,body:0.2,combo:0.8},th:{s:'afro',bpm:120,root:52,m:[0,2,0,4,0,2,0,5,4,2,0,-1,2,-1,0,-1]}},
+ {n:'AGEGE',fl:'NG',full:'Femi "Agege Bread" Coker',tag:'Heavy hands. Heavy everything.',skin:'#4d2b17',sh:'#c46a1a',tr:'#f2e3c0',gl:'#f2e3c0',hair:'low',beard:1,pow:5,spd:2,stm:3,chin:5,ai:{L:0.42,agg:0.55,body:0.35,sup:0.9},th:{s:'fuji',bpm:104,root:40,m:[0,-1,-1,0,2,-1,0,-1,4,-1,-1,2,0,-1,-1,-1]}},
+ {n:'OKADA',fl:'NG',full:'Ibrahim "Okada" Bello',tag:'Rushes in. No mirror.',skin:'#94603a',sh:'#e8251a',tr:'#111111',gl:'#111111',hair:'band',pow:3,spd:4,stm:4,chin:3,ai:{L:0.55,agg:0.92,body:0.3,want:40},th:{s:'amapiano',bpm:114,root:43,m:[0,-1,4,-1,-1,2,-1,-1,0,-1,4,-1,5,-1,4,-1]}},
+ {n:'SAPA',fl:'NG',fem:1,full:'Sade "Sapa" Ojo',tag:'Defends like end of month.',skin:'#5e3720',sh:'#3a3a6e',tr:'#ffc928',gl:'#3a3a6e',hair:'puff',pow:3,spd:4,stm:4,chin:4,ai:{L:0.68,agg:0.45,body:0.25,dodge:0.6,want:54},th:{s:'highlife',bpm:118,root:47,m:[2,-1,0,-1,2,4,-1,2,0,-1,-1,-1,2,-1,0,-1]}},
+ {n:'ALHAJI',fl:'NG',full:'Alhaji "Old School" Danjuma',tag:'Seen everything. Fears nothing.',skin:'#6b3f22',sh:'#f2f2f2',tr:'#16a858',gl:'#ffffff',hair:'low',beard:1,pow:4,spd:3,stm:4,chin:4,ai:{L:0.82,agg:0.6,body:0.4,dodge:0.45,combo:0.7},th:{s:'fuji',bpm:110,root:45,m:[0,2,-1,4,-1,2,0,-1,5,-1,4,-1,2,0,-1,-1]}},
+ {n:'IJOBA',fl:'NG',full:'Chidi "Ijoba" Okonkwo',tag:'The Government. Holds the Abuja Belt.',skin:'#4d2b17',sh:'#d4a017',tr:'#16a858',gl:'#d4a017',hair:'flat',belt:1,pow:5,spd:4,stm:4,chin:5,spg:1.2,ai:{L:0.97,agg:0.8,body:0.35,dodge:0.5,combo:0.8,sup:0.9},th:{s:'amapiano',bpm:113,root:41,m:[0,-1,4,5,-1,4,-1,2,0,-1,7,-1,5,4,-1,2]}},
 ];
 const MV={
  jab:{s:75,a:70,r:140,d:4.5,c:6,rg:60,hs:240,kb:4,sp:6,p:1},
@@ -496,6 +501,14 @@ function pose(f,t){
  if(f.st==='idle'&&!f.vx){P.fg[1]+=Math.sin(t/420+f.dir)*1.2;P.rg[1]+=Math.sin(t/420+f.dir+0.6)*1.2}
  return P;
 }
+function flag(code,x,y,w=12,h=8){const R=(c,a,b2,cw,ch)=>{g.fillStyle=c;g.fillRect(x+a,y+b2,cw,ch)};g.fillStyle='#000';g.fillRect(x-1,y-1,w+2,h+2);
+ if(code==='NG'){R('#008751',0,0,w/3,h);R('#fff',w/3,0,w/3,h);R('#008751',2*w/3,0,w/3,h)}
+ else if(code==='GH'){R('#ce1126',0,0,w,h/3);R('#fcd116',0,h/3,w,h/3);R('#006b3f',0,2*h/3,w,h/3);R('#000',w/2-1,h/2-1,2,2)}
+ else if(code==='KE'){R('#000',0,0,w,h);R('#fff',0,h*0.3,w,h*0.4);R('#bb0000',0,h*0.36,w,h*0.28);R('#006600',0,h*0.7,w,h*0.3);R('#bb0000',w/2-1.5,h*0.2,3,h*0.6)}
+ else if(code==='EG'){R('#ce1126',0,0,w,h/3);R('#fff',0,h/3,w,h/3);R('#000',0,2*h/3,w,h/3);R('#c09300',w/2-1,h/2-1,2,2)}
+ else if(code==='ZA'){R('#de3831',0,0,w,h/2);R('#002395',0,h/2,w,h/2);g.fillStyle='#fff';g.beginPath();g.moveTo(x,y);g.lineTo(x+w*0.45,y+h/2);g.lineTo(x,y+h);g.closePath();g.fill();R('#fff',w*0.3,h*0.32,w*0.7,h*0.36);R('#007a4d',w*0.3,h*0.4,w*0.7,h*0.2);g.fillStyle='#007a4d';g.beginPath();g.moveTo(x,y+h*0.1);g.lineTo(x+w*0.38,y+h/2);g.lineTo(x,y+h*0.9);g.closePath();g.fill();g.fillStyle='#000';g.beginPath();g.moveTo(x,y+h*0.25);g.lineTo(x+w*0.25,y+h/2);g.lineTo(x,y+h*0.75);g.closePath();g.fill()}}
+function flagHtml(code){const c=document.createElement('canvas');c.width=24;c.height=16;const o=g;g=c.getContext('2d');flag(code,1,1,22,14);g=o;return`<img class="flg" alt="${code}" src="${c.toDataURL()}">`}
+const COUNTRY={NG:'Nigeria',GH:'Ghana',KE:'Kenya',EG:'Egypt',ZA:'South Africa'};
 function glove(x,y,b,dark){const col=dark?shade(b.gl,0.78):b.gl;circ(x,y,7.6,col);circ(x+1.5,y+1.8,5.6,shade(b.gl,dark?0.66:0.86));circ(x-0.5,y-0.5,5.4,col);if(b.glp&&b.gl2){circ(x+2,y+2,1.8,b.gl2);circ(x-3,y+1,1.5,b.gl2);circ(x+1,y-3,1.4,b.gl2)}circ(x-2,y-2.5,2.4,b.gl==='#1d1d1d'||b.gl==='#111111'?'#555':'#ffffff55')}
 function drawFighter(f,t,o={}){
  const P=pose(f,t),b=f.b,sk=b.skin,skD=shade(sk,0.72),hairC='#120b06',robe=o.robe&&b.robe;
@@ -580,6 +593,7 @@ function buildArena(){
  for(let row=0;row<5;row++){const y=34+row*15,sc=0.7+row*0.12;
   for(let x=-6;x<W+10;x+=10*sc+rnd()*5){const sk=pick(['#3b2416','#5a3520','#6e4426','#2e1b10']),cloth=rnd()<0.45?pick(cl):pick(cols),dy=rnd()<0.4?-3:0,hat=rnd()<0.18,arm=rnd()<0.18;
    [g,g2].forEach((c,fi)=>{const yy=y+(fi?dy:0);c.globalAlpha=0.55+row*0.09;c.fillStyle=cloth;c.beginPath();c.ellipse(x,yy+9*sc,6*sc,6*sc,0,Math.PI,0);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,yy,3.6*sc,0,7);c.fill();if(hat){c.fillStyle=cloth;c.fillRect(x-4*sc,yy-5*sc,8*sc,3*sc)}if(arm&&fi){c.fillStyle=sk;c.fillRect(x+4*sc,yy-9*sc,2*sc,9*sc)}c.globalAlpha=1})}}
+ {const FLG=['NG','GH','KE','EG','ZA'];for(let k=0;k<14;k++){const fx=10+rnd()*(W-20),fy=40+rnd()*60,c=FLG[k%5];[CR[0].getContext('2d'),g2].forEach((cc,fi)=>{const o=g;g=cc;g.fillStyle='#3a2a1a';g.fillRect(fx-1,fy+(fi?-2:0),1,12);flag(c,fx,fy+(fi?-2:0),10,7);g=o})}}
  g=BG.getContext('2d');
  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0b0820');gr.addColorStop(0.5,'#241547');gr.addColorStop(1,'#120c28');g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle='#16a858';g.fillRect(96,8,64,16);g.fillStyle='#fff';g.fillRect(160,8,64,16);g.fillStyle='#16a858';g.fillRect(224,8,64,16);
@@ -618,7 +632,7 @@ function buildArena(){
  g=old;
 }
 const VG=document.createElement('canvas');VG.width=W;VG.height=H;{const v=VG.getContext('2d'),gr=v.createRadialGradient(W/2,H*0.62,H*0.35,W/2,H*0.6,W*0.62);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(4,2,16,.55)');v.fillStyle=gr;v.fillRect(0,0,W,H)}
-const LED_MSG=['GBAS GBOS!','ABUJA FIGHT NIGHT','OYA, MAKE NOISE!','NO SHAKING','JOLLOF ON SALE AT GATE 2','WHO GO WIN?','KEEP YOUR GUARD UP'];
+const LED_MSG=['GBAS GBOS!','AFRICA FIGHT NIGHT','LAGOS • ACCRA • NAIROBI • JOBURG • CAIRO','ABUJA FIGHT NIGHT','OYA, MAKE NOISE!','NO SHAKING','JOLLOF ON SALE AT GATE 2','WHO GO WIN?','KEEP YOUR GUARD UP'];
 let motes=[];for(let i=0;i<26;i++)motes.push({x:rnd()*W,y:rnd()*200,v:2+rnd()*4,p:rnd()*7});
 let shake=0,flash=0,zoom=0,zx=W/2,zy=120,hitStop=0;const parts=[],pops=[],bursts=[],hfl=[0,0];
 function spawnHit(x,y,n,col,dir=1){for(let i=0;i<n;i++){const l=0.35+rnd()*0.35;parts.push({x,y,vx:dir*(20+rnd()*110)*(rnd()<0.2?-0.4:1),vy:-rnd()*90-10,l,l0:l,s:rnd()<0.3?3:2,c:col||pick(['#fff','#fff','#bfe6ff','#ffe14a'])})}}
@@ -647,7 +661,7 @@ function bar(x,y,w,h,v,mx,col,rev){g.fillStyle='#000a';g.fillRect(x-1,y-1,w+2,h+
 function drawHUD(V,t){
  const[a,b]=V.f,nm=V.names||['',''],cr=V.crowns||[0,0];
  g.fillStyle='#070612e0';g.fillRect(0,0,W,44);
- txt((cr[0]?'👑':'')+(nm[0]||a.b.n).slice(0,12),8,4,'#fff');txt((nm[1]||b.b.n).slice(0,12)+(cr[1]?'👑':''),W-8,4,'#fff',8,'right');
+ if(a.b.fl)flag(a.b.fl,8,4,11,7);if(b.b.fl)flag(b.b.fl,W-19,4,11,7);txt((cr[0]?'👑':'')+(nm[0]||a.b.n).slice(0,12),a.b.fl?23:8,4,'#fff');txt((nm[1]||b.b.n).slice(0,12)+(cr[1]?'👑':''),b.b.fl?W-23:W-8,4,'#fff',8,'right');
  bar(8,15,146,8,a.hp,a.mx,a.hp<25?'#ff5a3c':'#ffd23a');bar(W-154,15,146,8,b.hp,b.mx,b.hp<25?'#ff5a3c':'#ffd23a',1);
  const sc=f=>f.sta<25&&Math.floor(t/150)%2?'#ff5a3c':'#41c7ff';
  bar(8,26,100,3,a.sta,100,sc(a));bar(W-108,26,100,3,b.sta,100,sc(b),1);
@@ -661,8 +675,8 @@ function drawHUD(V,t){
  if(V.ping!=null){const p=V.ping;txt((p?p+'ms':'--'),W/2,24,p<150?'#58e08f':p<300?'#ffc928':'#ff5a3c',8,'center')}
 }
 function drawCenter(V,t){
- if(V.ph==='walk'){const i=V.pt<2600?0:1,f=V.f[i],nm=(V.names||[])[i]||f.b.n;g.fillStyle='#000a';g.fillRect(0,56,W,56);
-  txt(i?'IN THE BLUE CORNER':'IN THE RED CORNER',W/2,62,i?'#41c7ff':'#ff5a3c',8,'center');txt(String(nm).toUpperCase().slice(0,16),W/2,76,'#ffc928',16,'center',4);txt(f.b.full?f.b.full.toUpperCase().slice(0,40):'',W/2,98,'#fff',8,'center')}
+ if(V.ph==='walk'){const i=V.pt<2600?0:1,f=V.f[i],nm=(V.names||[])[i]||f.b.n;g.fillStyle='#000a';g.fillRect(0,56,W,70);
+  txt(i?'IN THE BLUE CORNER':'IN THE RED CORNER',W/2,62,i?'#41c7ff':'#ff5a3c',8,'center');txt(String(nm).toUpperCase().slice(0,16),W/2,76,'#ffc928',16,'center',4);txt(f.b.full?f.b.full.toUpperCase().slice(0,40):'',W/2,98,'#fff',8,'center');if(f.b.fl){const cn=(COUNTRY[f.b.fl]||'').toUpperCase();g.font=font(8);const tw=g.measureText(cn).width;flag(f.b.fl,W/2-tw/2-18,113,14,9);txt(cn,W/2-tw/2,114,'#ffc928',8,'left')}}
  if(V.ph==='intro'){if(V.pt<1500)txt('ROUND '+V.rd,W/2,74,'#fff',16,'center',4);else txt('FIGHT!',W/2,70,'#ffc928',24,'center',5)}
  if(V.ph==='count'&&V.cn>0){txt(String(V.cn),W/2,58,V.cn>=8?'#ff5a3c':'#fff',32,'center',5);
   const j=V.f[0].st==='down'?0:1;if(V.me===j)txt('TAP ANY PUNCH FAST!',W/2,100,'#ffc928',8,'center',3)}
@@ -987,7 +1001,7 @@ function showTitle(){
  on('#tmus',()=>{setMusic(!music);showTitle()});on('#tsnd',()=>{setSound(!sound);showTitle()});
 }
 function stars(n){return '●'.repeat(n)+'○'.repeat(5-n)}
-function boxCards(sel){return BOX.map((b,i)=>`<button class="bx${i===sel?' on':''}" data-i="${i}" aria-pressed="${i===sel}"><canvas width="64" height="80" data-p="${i}"></canvas><b>${b.n}</b><small>${esc(b.tag)}</small>
+function boxCards(sel){return BOX.map((b,i)=>`<button class="bx${i===sel?' on':''}" data-i="${i}" aria-pressed="${i===sel}"><canvas width="64" height="80" data-p="${i}"></canvas><b>${b.fl?flagHtml(b.fl)+' ':''}${b.n}</b><small>${esc(b.tag)}</small>
  <div class="st"><span>Power</span><span class="pips">${stars(b.pow)}</span><span>Speed</span><span class="pips">${stars(b.spd)}</span><span>Stamina</span><span class="pips">${stars(b.stm)}</span><span>Chin</span><span class="pips">${stars(b.chin)}</span></div></button>`).join('')}
 function portrait(c,b){const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const old=g;g=x;drawFighter({b,x:24,dir:1,st:'idle',t:0,sta:100,vx:0,kd:0,fd:0},1000,{fy:132,sc:0.9,noShadow:1});g=old}
 function paintPortraits(){scr.querySelectorAll('canvas[data-p]').forEach(c=>portrait(c,look(BOX[+c.dataset.p],myKit())));scr.querySelectorAll('canvas[data-l]').forEach(c=>portrait(c,LADDER[+c.dataset.l]))}
@@ -1007,7 +1021,7 @@ function showCareer(){
  show(`<div class="card wide"><h2>Career: road to the Abuja Belt</h2>
  <p class="muted">Beat 8 boxers, one after the other. Each one is tougher. Lose and you can try again as many times as you like.${store.belt?' <b>👑 You are the champion. Defend your belt any time.</b>':''}</p>
  <h3>Your boxer</h3><div class="grid">${boxCards(store.box|0)}</div>
- <h3>The ladder</h3><div class="lad">${LADDER.map((o,i)=>{const done=i<st,nx=i===st;return`<div class="${done?'':nx?'nx':'lk'}"><span class="rk">${i===7?'👑':'#'+(8-i)}</span><canvas width="64" height="80" data-l="${i}"></canvas><span><b>${o.n}</b><br><small class="muted">${esc(o.full)}. ${esc(o.tag)}</small></span><span>${done?'<span class="ok">✓ Beaten</span>':nx?`<button class="btn sm" data-f="${i}" style="margin:0">Fight</button>`:'🔒'}</span></div>`}).join('')}</div>
+ <h3>The ladder</h3><div class="lad">${LADDER.map((o,i)=>{const done=i<st,nx=i===st;return`<div class="${done?'':nx?'nx':'lk'}"><span class="rk">${i===7?'👑':'#'+(8-i)}</span><canvas width="64" height="80" data-l="${i}"></canvas><span><b>${o.fl?flagHtml(o.fl)+' ':''}${o.n}</b><br><small class="muted">${esc(o.full)}. ${esc(o.tag)}</small></span><span>${done?'<span class="ok">✓ Beaten</span>':nx?`<button class="btn sm" data-f="${i}" style="margin:0">Fight</button>`:'🔒'}</span></div>`}).join('')}</div>
  ${st>=8?`<button class="btn" data-f="7">Defend the belt against IJOBA</button>`:''}
  <button class="btn alt" id="bback">Back</button></div>`);
  paintPortraits();wireBoxes(()=>paintPortraits());
