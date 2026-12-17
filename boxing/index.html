@@ -591,7 +591,7 @@ function buildArena(){
  g=CR[0].getContext('2d');const g2=CR[1].getContext('2d');
  const cols=['#2b1d4a','#3a2350','#1f2a4a','#4a2a2a','#2a3a2a','#3b2a1a'],cl=['#16a858','#e8251a','#ffc928','#2b62d9','#9b2fd1','#ff7a1a','#f4f4f4'];
  for(let row=0;row<5;row++){const y=34+row*15,sc=0.7+row*0.12;
-  for(let x=-6;x<W+10;x+=10*sc+rnd()*5){const sk=pick(['#3b2416','#5a3520','#6e4426','#2e1b10']),cloth=rnd()<0.45?pick(cl):pick(cols),dy=rnd()<0.4?-3:0,hat=rnd()<0.18,arm=rnd()<0.18;
+  for(let x=-6;x<W+10;x+=10*sc+rnd()*5){const sk=pick(['#3b2416','#5a3520','#6e4426','#2e1b10']),cloth=rnd()<0.45?pick(cl):pick(cols),dy=rnd()<0.3?-2:0,hat=rnd()<0.18,arm=rnd()<0.18;
    [g,g2].forEach((c,fi)=>{const yy=y+(fi?dy:0);c.globalAlpha=0.55+row*0.09;c.fillStyle=cloth;c.beginPath();c.ellipse(x,yy+9*sc,6*sc,6*sc,0,Math.PI,0);c.fill();c.fillStyle=sk;c.beginPath();c.arc(x,yy,3.6*sc,0,7);c.fill();if(hat){c.fillStyle=cloth;c.fillRect(x-4*sc,yy-5*sc,8*sc,3*sc)}if(arm&&fi){c.fillStyle=sk;c.fillRect(x+4*sc,yy-9*sc,2*sc,9*sc)}c.globalAlpha=1})}}
  {const FLG=['NG','GH','KE','EG','ZA'];for(let k=0;k<14;k++){const fx=10+rnd()*(W-20),fy=40+rnd()*60,c=FLG[k%5];[CR[0].getContext('2d'),g2].forEach((cc,fi)=>{const o=g;g=cc;g.fillStyle='#3a2a1a';g.fillRect(fx-1,fy+(fi?-2:0),1,12);flag(c,fx,fy+(fi?-2:0),10,7);g=o})}}
  g=BG.getContext('2d');
@@ -643,7 +643,7 @@ function pop(t,x,y,col='#ffc928',sz=8){if(t)pops.push({t,x,y,l:1,col,sz})}
 let bulbs=[];
 function drawArena(t){
  g.drawImage(BG,0,0);
- g.drawImage(CR[Math.floor(t/(380-G.energy*260))%2],0,8);
+ g.drawImage(CR[Math.floor(t/(720-G.energy*380))%2],0,8);
  // coloured wash sweeping the crowd
  {const sx=W/2+Math.sin(t/1700)*170,gr=g.createRadialGradient(sx,80,4,sx,80,90);gr.addColorStop(0,`rgba(${Math.floor(t/4000)%2?'255,80,200':'80,200,255'},${0.12+G.energy*0.1})`);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,30,W,90)}
  if(rnd()<0.02+flash*0.4+G.energy*0.06)bulbs.push({x:rnd()*W,y:40+rnd()*70,l:1});
